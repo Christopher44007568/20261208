@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>物料流程分支编辑器</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>物料流程分支编辑器</h1>
+    <div class="header-actions">
+      <select id="flowSelect"></select>
+      <span id="activeVersion" class="badge"></span>
+      <button id="reseedBtn" title="用固定种子重新生成边界数据">重置 Mock 数据</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="col col-flow">
+      <h2>处理流程节点</h2>
+      <p class="hint" id="readonlyHint" hidden>正在查看历史版本（只读），回滚后可编辑。</p>
+      <div id="nodeList"></div>
+    </section>
+
+    <section class="col col-side">
+      <h2>库存（实时重算）</h2>
+      <table id="inventoryTable">
+        <thead><tr><th>物料</th><th>库存</th></tr></thead>
+        <tbody></tbody>
+      </table>
+
+      <h2>版本历史</h2>
+      <div id="versionList"></div>
+
+      <h2>分支处理</h2>
+      <form id="branchForm">
+        <label>来源 <input name="source" placeholder="必填，如 qa-recheck"></label>
+        <label>版本 <input name="version" type="number" min="1" placeholder="必填"></label>
+        <label>失败节点 <input name="failedNode" placeholder="必填，如 N2"></label>
+        <label>动作
+          <select name="action">
+            <option value="retry">重试</option>
+            <option value="skip">跳过</option>
+            <option value="substitute">替代</option>
+          </select>
+        </label>
+        <button type="submit">提交处理</button>
+        <p class="hint">来源、版本、失败节点缺一不可。</p>
+      </form>
+    </section>
+
+    <section class="col col-records">
+      <h2>已完成处理记录 <span class="badge badge-lock">不可删除</span></h2>
+      <table id="recordTable">
+        <thead>
+          <tr><th>ID</th><th>版本</th><th>节点</th><th>输入</th><th>产出</th><th>损耗</th><th></th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+  </main>
+
+  <div id="toast"></div>
+  <script src="app.js"></script>
+</body>
+</html>
