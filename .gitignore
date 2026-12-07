@@ -1,0 +1,7 @@
+# Binaries
+/hiertable
+/cmd/server/hiertable
+*.test.out
+
+# Local tooling (Playwright is expected at a machine-level path)
+node_modules/

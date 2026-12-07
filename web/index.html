@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>层级数据表格编辑器</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <h1>层级数据表格编辑器</h1>
+    <div class="toolbar">
+      <input id="filter-input" type="search" placeholder="筛选名称 / 负责人…" />
+      <button id="btn-batch" type="button">批量编辑选中项</button>
+      <button id="btn-undo" type="button">撤销</button>
+      <button id="btn-skip" type="button">跳过选中项</button>
+      <button id="btn-cancel" type="button" class="danger">取消流程</button>
+      <button id="btn-resume" type="button" class="ghost">重新开始</button>
+      <button id="btn-reset" type="button" class="ghost">空表样例</button>
+      <span id="session-badge" class="badge"></span>
+    </div>
+  </header>
+
+  <section id="banner" class="banner hidden" role="status"></section>
+
+  <main class="table-wrap">
+    <table id="grid">
+      <thead id="grid-head"></thead>
+      <tbody id="grid-body"></tbody>
+    </table>
+  </main>
+
+  <aside id="panel" class="panel hidden">
+    <div class="panel-head">
+      <strong id="panel-title">批量编辑</strong>
+      <button id="panel-close" type="button">×</button>
+    </div>
+    <div id="panel-body" class="panel-body"></div>
+    <div class="panel-foot">
+      <button id="panel-submit" type="button">应用</button>
+    </div>
+  </aside>
+
+  <dialog id="reason-dialog">
+    <form method="dialog" class="reason-form">
+      <h3>记录跳过原因</h3>
+      <p id="reason-target"></p>
+      <textarea id="reason-text" rows="3" placeholder="请填写跳过该对象的原因（必填）"></textarea>
+      <menu>
+        <button value="cancel">返回</button>
+        <button id="reason-confirm" value="confirm">确认跳过</button>
+      </menu>
+    </form>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>
