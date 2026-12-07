@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>数据关系注释画布</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>数据关系注释画布</h1>
+    <div class="toolbar">
+      <input id="filterInput" type="search" placeholder="筛选节点（仅隐藏，不删除数据）">
+      <button id="addNodeBtn">添加节点</button>
+      <button id="addEdgeBtn">添加连线</button>
+      <button id="deleteBtn" disabled>删除所选</button>
+      <button id="replayBtn">回放任务日志</button>
+      <button id="exportBtn">导出</button>
+      <label class="import-label">导入<input id="importInput" type="file" accept=".json" hidden></label>
+    </div>
+    <div id="taskStatus" class="task-status"></div>
+  </header>
+  <main>
+    <section class="canvas-wrap">
+      <svg id="canvas" tabindex="0"></svg>
+      <p class="hint">拖动节点移动；选中连线后拖动端点可改接（批注保留在原连线上）；双击空白处快速添加节点。</p>
+    </section>
+    <aside class="side">
+      <section class="panel" id="annotPanel">
+        <h2>批注</h2>
+        <div id="selInfo" class="sel-info">未选中对象</div>
+        <div class="field">
+          <label>状态</label>
+          <select id="statusSel">
+            <option value="open">待确认</option>
+            <option value="confirmed">已确认</option>
+            <option value="disputed">存疑</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>批注内容</label>
+          <textarea id="commentBox" rows="3" placeholder="为选中的节点或连线添加批注"></textarea>
+        </div>
+        <div class="field">
+          <label>证据引用</label>
+          <div id="evidenceList"></div>
+          <div class="evidence-add">
+            <input id="evTitle" placeholder="标题">
+            <input id="evUri" placeholder="链接 URI">
+            <button id="evAddBtn">添加证据</button>
+          </div>
+        </div>
+        <button id="saveAnnotBtn" disabled>保存批注</button>
+        <button id="retryBtn" hidden>重试失败任务</button>
+      </section>
+      <section class="panel invalid" id="invalidPanel">
+        <h2>失效区</h2>
+        <p class="hint">对象被删除后，其批注进入失效区，不会丢失。</p>
+        <ul id="invalidList"></ul>
+      </section>
+    </aside>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
