@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Popover 兼容策略台</title>
+  <meta name="description" content="原生 Popover、CSS 锚点定位与测量回退的渐进增强策略台">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">P</span>
+        <div>
+          <p class="eyebrow">PROGRESSIVE ENHANCEMENT LAB</p>
+          <h1>Popover 兼容策略台</h1>
+          <p class="subtitle">同一份菜单状态，三条定位路径。滚动、缩放和键盘焦点都可继续操作。</p>
+        </div>
+      </div>
+      <div class="health-cluster">
+        <span id="healthBadge" class="health-badge is-pending" role="status">
+          <span class="health-dot" aria-hidden="true"></span>
+          <span id="healthText">正在连接本地服务</span>
+        </span>
+        <a class="contract-link" href="/api/test-endpoint" target="_blank" rel="noreferrer">
+          查看本地协议字段
+        </a>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <div class="primary-column">
+        <section class="panel strategy-panel" aria-labelledby="strategyTitle">
+          <div class="panel-heading">
+            <div>
+              <p class="section-kicker">01 / 策略选择</p>
+              <h2 id="strategyTitle">渐进增强路径</h2>
+            </div>
+            <button id="runAllTests" class="button button-quiet" type="button">
+              运行全部策略测试
+            </button>
+          </div>
+          <div class="strategy-grid" role="group" aria-label="Popover 定位策略">
+            <button class="strategy-card is-active" type="button" data-strategy="native" aria-pressed="true">
+              <span class="strategy-order">A</span>
+              <span class="strategy-name">原生 Popover</span>
+              <span class="strategy-desc">Top Layer + 原生生命周期</span>
+              <span class="capability-pill" data-capability="native">检测中</span>
+            </button>
+            <button class="strategy-card" type="button" data-strategy="anchor" aria-pressed="false">
+              <span class="strategy-order">B</span>
+              <span class="strategy-name">锚点定位</span>
+              <span class="strategy-desc">CSS anchor() + 自动翻转</span>
+              <span class="capability-pill" data-capability="anchor">检测中</span>
+            </button>
+            <button class="strategy-card" type="button" data-strategy="measure" aria-pressed="false">
+              <span class="strategy-order">C</span>
+              <span class="strategy-name">测量回退</span>
+              <span class="strategy-desc">getBoundingClientRect() 重定位</span>
+              <span class="capability-pill" data-capability="measure">始终可用</span>
+            </button>
+          </div>
+          <div id="strategyNotice" class="strategy-notice" role="status">
+            当前会优先使用浏览器原生 Popover API；不可用时自动降级，不会记为业务失败。
+          </div>
+        </section>
+
+        <section class="panel stage-panel" aria-labelledby="stageTitle">
+          <div class="panel-heading stage-heading">
+            <div>
+              <p class="section-kicker">02 / 操作舞台</p>
+              <h2 id="stageTitle">滚动容器与缩放</h2>
+            </div>
+            <div class="zoom-controls" role="group" aria-label="预览缩放">
+              <button id="zoomOut" class="icon-button" type="button" aria-label="缩小">−</button>
+              <output id="zoomLabel" aria-live="polite">100%</output>
+              <button id="zoomIn" class="icon-button" type="button" aria-label="放大">＋</button>
+              <button id="zoomReset" class="button button-quiet button-small" type="button">重置</button>
+            </div>
+          </div>
+          <div class="stage-toolbar">
+            <span class="stage-hint">滚动容器内滚动、使用 +/- 或浏览器缩放，菜单会保持在触发项附近。</span>
+            <span id="positionStatus" class="position-status" role="status">菜单未打开</span>
+          </div>
+          <div id="stageScroll" class="stage-scroll" tabindex="0" aria-label="可滚动的 Popover 演示舞台">
+            <div class="stage-filler" aria-hidden="true">
+              <span>向上滚动到这里，观察触发项离开视口边缘</span>
+            </div>
+            <div id="stageCanvas" class="stage-canvas">
+              <article class="context-card">
+                <p class="context-label">当前文档</p>
+                <h3>季度复盘 · 草稿</h3>
+                <p>菜单草稿、命令选择和开关会在三条策略之间同步。</p>
+              </article>
+              <div id="triggerCard" class="trigger-card">
+                <div class="trigger-copy">
+                  <span class="step-label">触发项</span>
+                  <strong>插入快捷操作</strong>
+                  <p>Enter / Space / ↓ 打开；Esc 关闭并把焦点送回此按钮。</p>
+                </div>
+                <div class="trigger-actions">
+                  <button id="menuTrigger" class="trigger-button" type="button"
+                          aria-haspopup="dialog" aria-expanded="false" aria-controls="commandMenu"
+                          data-focus-id="menu-trigger">
+                    <span>打开操作菜单</span>
+                    <kbd>↵</kbd>
+                  </button>
+                  <button id="fallbackTrigger" class="button button-quiet" type="button">
+                    替代入口（测量回退）
+                  </button>
+                </div>
+                <div id="fallbackNotice" class="fallback-notice" hidden role="status"></div>
+              </div>
+              <article class="context-card context-card-muted">
+                <p class="context-label">滚动观察区</p>
+                <h3>内容继续向下</h3>
+                <p>滚动时只更新菜单位置，不重建菜单，也不清空正在编辑的草稿。</p>
+              </article>
+              <div class="stage-filler stage-filler-bottom" aria-hidden="true"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel test-panel" aria-labelledby="testTitle">
+          <div class="panel-heading">
+            <div>
+              <p class="section-kicker">03 / 本地联调</p>
+              <h2 id="testTitle">分别测试三条路径</h2>
+            </div>
+            <span class="contract-chip">Go · JSON 日志字段</span>
+          </div>
+          <p class="test-intro">
+            每个测试使用独立的 requestId。首次 503 为本地可重试响应，前端自动以同一身份重试；
+            能力缺失返回 <code>degraded</code>，不是业务失败。
+          </p>
+          <div id="testRows" class="test-rows">
+            <div class="test-row" data-test-row="native">
+              <div class="test-identity"><span class="test-glyph">A</span><span>原生 Popover</span></div>
+              <span class="test-state is-idle" data-test-state="native">未测试</span>
+              <button class="button button-small" type="button" data-test-strategy="native">测试原生</button>
+            </div>
+            <div class="test-row" data-test-row="anchor">
+              <div class="test-identity"><span class="test-glyph">B</span><span>锚点定位</span></div>
+              <span class="test-state is-idle" data-test-state="anchor">未测试</span>
+              <button class="button button-small" type="button" data-test-strategy="anchor">测试锚点</button>
+            </div>
+            <div class="test-row" data-test-row="measure">
+              <div class="test-identity"><span class="test-glyph">C</span><span>测量回退</span></div>
+              <span class="test-state is-idle" data-test-state="measure">未测试</span>
+              <button class="button button-small" type="button" data-test-strategy="measure">测试测量</button>
+            </div>
+          </div>
+          <div id="contractResult" class="contract-result" hidden>
+            <div class="contract-result-head">
+              <strong id="contractTitle">最近一次约定字段</strong>
+              <button id="retryLastTest" class="button button-quiet button-small" type="button" hidden>重试</button>
+            </div>
+            <pre id="contractJSON" aria-label="Go 后端测试响应"></pre>
+          </div>
+        </section>
+      </div>
+
+      <aside class="side-column">
+        <section class="panel state-panel" aria-labelledby="stateTitle">
+          <div class="panel-heading compact">
+            <div>
+              <p class="section-kicker">菜单状态</p>
+              <h2 id="stateTitle">跨策略共享</h2>
+            </div>
+            <span id="stateStrategy" class="mini-badge">Native</span>
+          </div>
+          <dl class="state-list">
+            <div><dt>草稿</dt><dd id="stateDraft">（空）</dd></div>
+            <div><dt>命令</dt><dd id="stateChoice">插入</dd></div>
+            <div><dt>开关</dt><dd id="stateFlags">无</dd></div>
+            <div><dt>修订</dt><dd id="stateRevision">0</dd></div>
+          </dl>
+          <p id="stateContinuity" class="continuity-note">切换策略不会重置此状态。</p>
+        </section>
+
+        <section class="panel checkpoint-panel" aria-labelledby="checkpointTitle">
+          <div class="panel-heading compact">
+            <div>
+              <p class="section-kicker">流程检查点</p>
+              <h2 id="checkpointTitle">焦点与草稿恢复</h2>
+            </div>
+          </div>
+          <p class="checkpoint-copy">回退会让兼容策略重新渲染，但会重新接回原焦点与当时的草稿。</p>
+          <label class="field-label" for="checkpointName">检查点名称</label>
+          <input id="checkpointName" class="text-field" type="text" value="菜单编辑中" maxlength="40">
+          <div class="checkpoint-actions">
+            <button id="saveCheckpoint" class="button" type="button">保存检查点</button>
+            <button id="rollbackOldCheckpoint" class="button button-warning" type="button">
+              回退到旧检查点
+            </button>
+          </div>
+          <ol id="checkpointList" class="checkpoint-list" aria-label="已保存检查点"></ol>
+        </section>
+
+        <section class="panel event-panel" aria-labelledby="eventTitle">
+          <div class="panel-heading compact">
+            <div>
+              <p class="section-kicker">运行时</p>
+              <h2 id="eventTitle">事件记录</h2>
+            </div>
+            <button id="clearEvents" class="text-button" type="button">清空</button>
+          </div>
+          <ol id="eventLog" class="event-log" aria-live="polite"></ol>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <div id="commandMenu" class="command-menu" role="dialog" aria-modal="false"
+       aria-labelledby="menuTitle" aria-describedby="menuDescription" hidden>
+    <header class="menu-head">
+      <div class="menu-title-row">
+        <span class="menu-icon" aria-hidden="true">⌘</span>
+        <div>
+          <h2 id="menuTitle">快捷操作菜单</h2>
+          <p id="menuDescription">编辑草稿并选择要插入的命令。</p>
+        </div>
+      </div>
+      <div class="menu-head-actions">
+        <span id="menuStrategyBadge" class="menu-strategy">Native</span>
+        <button id="menuClose" class="icon-button" type="button" aria-label="关闭菜单">×</button>
+      </div>
+    </header>
+    <div id="fallbackBanner" class="menu-banner" hidden role="status"></div>
+    <div class="menu-body">
+      <label class="field-label" for="menuDraft">草稿</label>
+      <textarea id="menuDraft" class="menu-textarea" rows="3" maxlength="500"
+                data-focus-id="menu-draft" placeholder="输入要插入的内容…"></textarea>
+      <fieldset class="menu-fieldset">
+        <legend>插入方式</legend>
+        <div class="choice-grid">
+          <label class="choice"><input type="radio" name="menuChoice" value="insert" data-focus-id="choice-insert" checked><span>插入</span></label>
+          <label class="choice"><input type="radio" name="menuChoice" value="replace" data-focus-id="choice-replace"><span>替换</span></label>
+          <label class="choice"><input type="radio" name="menuChoice" value="append" data-focus-id="choice-append"><span>追加</span></label>
+        </div>
+      </fieldset>
+      <div class="toggle-list">
+        <label class="toggle"><input id="flagPin" type="checkbox" data-focus-id="flag-pin"><span><strong>置顶到工具栏</strong><small>将当前命令保留在快捷区</small></span></label>
+        <label class="toggle"><input id="flagNotify" type="checkbox" data-focus-id="flag-notify"><span><strong>完成后通知</strong><small>在操作完成后显示提示</small></span></label>
+      </div>
+    </div>
+    <footer class="menu-foot">
+      <span id="menuSyncState" class="menu-sync" aria-live="polite">草稿会同步到三条策略</span>
+      <div class="menu-foot-actions">
+        <button id="menuCancel" class="button button-quiet" type="button">取消</button>
+        <button id="menuApply" class="button" type="button">保存草稿</button>
+      </div>
+    </footer>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
+
