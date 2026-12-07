@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>可视化规则调试器</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>可视化规则调试器</h1>
+      <p class="subtitle" id="graphMeta">正在加载规则图…</p>
+    </div>
+    <div class="topbar-actions">
+      <span class="request-id" id="requestIdBadge" title="保留的原始请求身份">requestId: -</span>
+      <button id="btnBumpVersion" class="btn btn-warn" type="button">模拟规则版本变化</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="panel graph-panel">
+      <div class="panel-head">
+        <h2>规则图</h2>
+        <p class="hint">点击节点可切换断点；颜色仅展示当前任务的最新高亮。</p>
+      </div>
+      <div class="canvas-wrap">
+        <svg id="graphSvg" xmlns="http://www.w3.org/2000/svg"></svg>
+      </div>
+      <div class="legend">
+        <span><i class="dot dot-hit"></i>已命中</span>
+        <span><i class="dot dot-current"></i>当前暂停</span>
+        <span><i class="dot dot-miss"></i>条件未命中</span>
+        <span><i class="dot dot-result"></i>最终结果</span>
+        <span><i class="dot dot-breakpoint"></i>断点</span>
+      </div>
+    </section>
+
+    <aside class="panel side-panel">
+      <section class="side-block">
+        <h2>调试控制</h2>
+        <div class="task-meta" id="taskMeta">尚未发起调试任务</div>
+        <div class="btn-grid">
+          <button id="btnStart" class="btn btn-primary" type="button">发起调试</button>
+          <button id="btnStep" class="btn" type="button" disabled>单步下一步</button>
+          <button id="btnResume" class="btn" type="button" disabled>运行到断点</button>
+          <button id="btnReplay" class="btn" type="button" disabled>修改变量并重放</button>
+          <button id="btnCancel" class="btn btn-danger" type="button" disabled>取消任务</button>
+        </div>
+      </section>
+
+      <section class="side-block">
+        <h2>变量（调试副本）</h2>
+        <p class="hint">修改仅作用于调试副本，原始规则和数据不会被改动。</p>
+        <div id="varsEditor" class="vars-editor"></div>
+      </section>
+
+      <section class="side-block">
+        <h2>最终结果</h2>
+        <div id="resultBox" class="result-box">暂无结果</div>
+      </section>
+
+      <section class="side-block">
+        <h2>逐节点轨迹</h2>
+        <ol id="traceList" class="trace-list"></ol>
+      </section>
+    </aside>
+  </main>
+
+  <div id="toast" class="toast hidden" role="status"></div>
+  <script src="app.js"></script>
+  <script src="graph.js"></script>
+  <script src="panels.js"></script>
+  <script src="controller.js"></script>
+</body>
+</html>
