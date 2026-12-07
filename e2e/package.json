@@ -1,0 +1,11 @@
+{
+  "name": "probe-e2e",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node smoke.mjs"
+  },
+  "dependencies": {
+    "jsdom": "^24.0.0"
+  }
+}

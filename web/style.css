@@ -1,0 +1,148 @@
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+  background: #f4f5f7;
+  color: #1f2329;
+}
+
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 20px;
+  background: #1f2329;
+  color: #fff;
+}
+
+.page-header h1 { font-size: 18px; margin: 0; }
+
+main {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  padding: 20px;
+}
+
+.card {
+  background: #fff;
+  border: 1px solid #dfe1e6;
+  border-radius: 8px;
+  padding: 16px;
+}
+
+.card h2 { margin-top: 0; font-size: 16px; }
+
+.version {
+  font-size: 12px;
+  color: #646a73;
+  font-weight: normal;
+}
+
+button {
+  cursor: pointer;
+  border: 1px solid #3370ff;
+  background: #3370ff;
+  color: #fff;
+  border-radius: 6px;
+  padding: 6px 12px;
+  font-size: 13px;
+}
+
+button.secondary {
+  background: #fff;
+  color: #3370ff;
+}
+
+button.danger {
+  background: #fff;
+  color: #d83931;
+  border-color: #d83931;
+}
+
+/* ---- 组件状态探测面板 ---- */
+
+#probe-panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: 380px;
+  height: 100vh;
+  background: #fff;
+  border-left: 1px solid #bbbfc4;
+  box-shadow: -4px 0 16px rgba(0, 0, 0, 0.12);
+  display: flex;
+  flex-direction: column;
+  z-index: 9999;
+  font-size: 13px;
+}
+
+#probe-panel header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  background: #2b2f36;
+  color: #fff;
+  font-weight: 600;
+}
+
+#probe-panel .probe-body {
+  overflow-y: auto;
+  padding: 10px 12px;
+  flex: 1;
+}
+
+#probe-panel section {
+  border: 1px solid #e5e6eb;
+  border-radius: 6px;
+  padding: 8px 10px;
+  margin-bottom: 10px;
+}
+
+#probe-panel h3 {
+  margin: 0 0 6px;
+  font-size: 13px;
+  color: #3370ff;
+}
+
+#probe-panel table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+#probe-panel td, #probe-panel th {
+  border-bottom: 1px solid #f0f0f0;
+  padding: 3px 4px;
+  text-align: left;
+  vertical-align: top;
+  word-break: break-all;
+}
+
+#probe-panel .toolbar {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+#probe-panel .status-failed {
+  color: #d83931;
+  font-weight: 600;
+}
+
+#probe-panel .pinned-box {
+  background: #fff7e6;
+  border: 1px solid #f0c36d;
+  border-radius: 6px;
+  padding: 6px 8px;
+}
+
+#probe-highlight {
+  position: fixed;
+  pointer-events: none;
+  border: 2px solid #3370ff;
+  background: rgba(51, 112, 255, 0.12);
+  z-index: 9998;
+  display: none;
+}
