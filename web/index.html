@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>现代 CSS 颜色函数降级预览器</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div>
+        <h1>现代 CSS 颜色函数降级预览器</h1>
+        <p class="subtitle">比较 color-mix、相对颜色与静态回退，校验文本、透明叠加与焦点轮廓对比度</p>
+      </div>
+      <div class="topbar-actions">
+        <span class="applied-pill" id="applied-pill">正式主题：<strong id="applied-theme-name">浅色</strong></span>
+        <button type="button" id="theme-toggle" class="btn btn-ghost" aria-pressed="false">切换到深色预览</button>
+      </div>
+    </header>
+
+    <nav class="stepper" aria-label="操作阶段">
+      <ol>
+        <li id="step-filter-indicator" class="step is-active" aria-current="step">1. 筛选条件</li>
+        <li id="step-color-indicator" class="step">2. 颜色函环节</li>
+        <li id="step-review-indicator" class="step">3. 复核与写入</li>
+      </ol>
+    </nav>
+
+    <main>
+      <section class="panel" id="filter-panel" aria-labelledby="filter-title">
+        <h2 id="filter-title">筛选与场景</h2>
+        <div class="filters">
+          <label>
+            Mock 场景
+            <select id="scenario-select"></select>
+          </label>
+          <label>
+            用途
+            <select id="role-filter">
+              <option value="all">全部用途</option>
+              <option value="text">文本</option>
+              <option value="overlay">透明叠加</option>
+              <option value="focus">焦点轮廓</option>
+            </select>
+          </label>
+          <label>
+            函数类型
+            <select id="kind-filter">
+              <option value="all">全部类型</option>
+              <option value="color-mix">color-mix</option>
+              <option value="relative">相对颜色</option>
+              <option value="static">静态值</option>
+            </select>
+          </label>
+        </div>
+        <p class="scenario-desc" id="scenario-desc"></p>
+        <div class="panel-actions">
+          <button type="button" id="load-btn" class="btn btn-primary">进入颜色函环节</button>
+          <button type="button" id="back-btn" class="btn btn-ghost" hidden>返回筛选</button>
+          <button type="button" id="review-btn" class="btn btn-ghost" hidden>进入复核</button>
+        </div>
+      </section>
+
+      <section class="panel" id="support-panel" hidden aria-live="polite"></section>
+
+      <section class="panel" id="status-panel" hidden aria-live="polite"></section>
+
+      <section class="panel" id="results-panel" hidden aria-labelledby="results-title">
+        <div class="results-head">
+          <h2 id="results-title">颜色函环节预览</h2>
+          <span class="preview-theme" id="preview-theme-name">预览主题：浅色</span>
+        </div>
+        <div id="results-grid" class="results-grid"></div>
+      </section>
+
+      <section class="panel" id="review-panel" hidden aria-labelledby="review-title">
+        <h2 id="review-title">复核与写入正式主题</h2>
+        <div id="review-summary"></div>
+        <div class="panel-actions">
+          <button type="button" id="apply-btn" class="btn btn-primary" disabled>写入正式主题</button>
+          <span class="apply-hint" id="apply-hint">存在未解决的错误或对比度失败，写入已锁定</span>
+        </div>
+      </section>
+    </main>
+
+    <template id="card-template">
+      <article class="card" data-role="">
+        <header class="card-head">
+          <span class="card-name"></span>
+          <span class="badge role-badge"></span>
+        </header>
+        <div class="swatch-row">
+          <div class="swatch swatch-function"><span>函数结果</span></div>
+          <div class="swatch swatch-fallback"><span>静态回退</span></div>
+        </div>
+        <dl class="meta">
+          <div><dt>函数语法</dt><dd class="fn-text"></dd></div>
+          <div><dt>生效来源</dt><dd class="source-text"></dd></div>
+          <div><dt>回退来源</dt><dd class="source-origin"></dd></div>
+          <div><dt>对比度</dt><dd class="contrast-text"></dd></div>
+        </dl>
+        <p class="card-note" role="status"></p>
+      </article>
+    </template>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>
