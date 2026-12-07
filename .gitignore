@@ -1,0 +1,10 @@
+# Local runtime data (uploads, read-only originals, cleaned copies, records)
+/data/
+
+# Compiled binaries
+*.exe
+/svg-sanitizer
+
+# Editor/OS noise
+.DS_Store
+*.swp

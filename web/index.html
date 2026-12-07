@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SVG foreignObject 清洗器</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <h1>SVG foreignObject 清洗器</h1>
+    <p class="subtitle">原件只在隔离区查看 · 主画布仅渲染清洗后 SVG · 确认前不标记成功</p>
+  </header>
+
+  <main class="layout">
+    <section class="panel quarantine" aria-labelledby="quarantine-title">
+      <h2 id="quarantine-title">隔离区（原始文件，只读）</h2>
+      <div class="uploader">
+        <input type="file" id="file-input" accept=".svg,image/svg+xml" hidden />
+        <button id="pick-btn" type="button">选择 SVG 文件</button>
+        <span id="upload-hint" class="hint">同名不同内容会作为新版本处理</span>
+      </div>
+      <div id="quarantine-list" class="record-list" aria-live="polite"></div>
+    </section>
+
+    <section class="panel canvas-panel" aria-labelledby="canvas-title">
+      <div class="canvas-head">
+        <h2 id="canvas-title">主画布（清洗后版本）</h2>
+        <div class="zoom-controls">
+          <button id="zoom-out" type="button" aria-label="缩小">−</button>
+          <span id="zoom-level">100%</span>
+          <button id="zoom-in" type="button" aria-label="放大">+</button>
+          <button id="zoom-reset" type="button">复位</button>
+        </div>
+      </div>
+      <div id="canvas" class="canvas">
+        <div id="placeholder" class="placeholder">
+          <p>暂无已放行图形</p>
+          <p class="hint">请在隔离区确认放行清洗后的 SVG</p>
+        </div>
+        <svg id="stage" hidden preserveAspectRatio="xMidYMid meet"
+             xmlns="http://www.w3.org/2000/svg">
+          <g id="stage-group"></g>
+        </svg>
+      </div>
+      <div id="canvas-meta" class="canvas-meta hint"></div>
+    </section>
+
+    <section class="panel detail" aria-labelledby="detail-title">
+      <h2 id="detail-title">检查详情</h2>
+      <div id="detail-body" class="detail-body">
+        <p class="hint">选择隔离区中的记录查看结构、脚本、事件与外部引用检查结果。</p>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" hidden></div>
+  <script src="app.js"></script>
+  <script src="quarantine.js"></script>
+  <script src="canvas.js"></script>
+  <script src="detail.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>
