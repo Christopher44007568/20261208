@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>审计证据关系画布</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <h1>审计证据关系画布</h1>
+    <div class="entry-switch">
+      <label>操作入口</label>
+      <select id="entrySelect">
+        <option value="canvas">画布入口</option>
+        <option value="workpaper">工作底稿入口</option>
+        <option value="review">复核工作台入口</option>
+        <option value="test-endpoint">测试端点入口</option>
+      </select>
+    </div>
+    <button id="refreshBtn">刷新</button>
+  </header>
+
+  <main class="layout">
+    <section class="panel findings-panel">
+      <h2>审计发现 / 结论</h2>
+      <div id="findingsList"></div>
+      <div class="finding-actions" id="findingActions" hidden>
+        <button id="approveBtn">人工通过</button>
+        <button id="rejectBtn" class="secondary">驳回</button>
+      </div>
+    </section>
+
+    <section class="panel canvas-panel">
+      <div class="canvas-toolbar">
+        <h2>关系画布</h2>
+        <div class="legend">
+          <span class="dot support"></span>支持
+          <span class="dot refute"></span>反驳
+          <span class="dot pending"></span>待核实
+          <span class="dot invalid"></span>已失效
+        </div>
+      </div>
+      <div class="canvas-scroll">
+        <div id="canvas" class="canvas"></div>
+      </div>
+      <form id="relationForm" class="relation-form">
+        <h3>新建关系</h3>
+        <select id="relFinding"></select>
+        <select id="relEvidence"></select>
+        <select id="relType">
+          <option value="support">支持</option>
+          <option value="refute">反驳</option>
+          <option value="pending">待核实</option>
+        </select>
+        <input id="relNote" placeholder="关系说明" />
+        <input id="relBasis" placeholder="跨入口冲突依据（必填）" />
+        <button type="submit">添加关系</button>
+      </form>
+    </section>
+
+    <section class="panel side-panel">
+      <div class="side-block">
+        <h2>证据与版本</h2>
+        <div id="evidenceList"></div>
+        <form id="versionForm" class="mini-form">
+          <h3>发布新版本</h3>
+          <textarea id="versionContent" placeholder="新版本内容"></textarea>
+          <button type="submit">追加版本（仅影响关联结论）</button>
+        </form>
+      </div>
+
+      <div class="side-block">
+        <h2>版本关系对比</h2>
+        <div class="diff-controls">
+          <select id="diffFrom"></select>
+          <span>→</span>
+          <select id="diffTo"></select>
+          <button id="diffBtn">对比</button>
+        </div>
+        <div id="diffResult"></div>
+      </div>
+
+      <div class="side-block">
+        <h2>待复核队列</h2>
+        <div id="reviewList"></div>
+      </div>
+
+      <div class="side-block">
+        <h2>变更与冲突日志</h2>
+        <div id="logList"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" hidden></div>
+  <script src="app.js"></script>
+</body>
+</html>
