@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>组件子树冻结分析</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <h1>组件子树冻结分析</h1>
+    <div class="session-bar">
+      <label>场景
+        <select id="scene-select">
+          <option value="dashboard">dashboard</option>
+          <option value="profile">profile</option>
+          <option value="settings">settings</option>
+        </select>
+      </label>
+      <span id="session-info" class="muted"></span>
+      <span id="notice" class="notice" hidden></span>
+    </div>
+  </header>
+
+  <main>
+    <section class="panel" id="demo-panel">
+      <h2>业务组件树（演示）</h2>
+      <p class="muted">探针只旁路观察，不参与业务渲染。</p>
+      <div id="app-root" class="demo-tree"></div>
+      <button id="btn-update">触发一次更新（theme: dark → light）</button>
+    </section>
+
+    <section class="panel" id="records-panel">
+      <h2>冻结记录 <span class="muted">按调用先后返回</span></h2>
+      <table id="records-table">
+        <thead>
+          <tr><th>#</th><th>来源</th><th>状态</th><th>原因数</th><th>时间</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+    <section class="panel" id="detail-panel" hidden>
+      <h2>记录详情 <span id="detail-id" class="muted"></span></h2>
+      <div class="columns">
+        <div>
+          <h3>被跳过的属性</h3>
+          <ul id="skipped-props"></ul>
+          <h3>被跳过的上下文</h3>
+          <ul id="skipped-contexts"></ul>
+          <h3>缓存边界</h3>
+          <ul id="cache-boundaries"></ul>
+        </div>
+        <div>
+          <h3>诊断原因</h3>
+          <ul id="reasons"></ul>
+          <button id="btn-fix">标记选中记录的原因为已修复</button>
+          <h3>历史（修复后旧原因保留）</h3>
+          <ul id="history"></ul>
+        </div>
+      </div>
+      <h3>仅重算选中子树</h3>
+      <div class="recompute-bar">
+        <label>子树根
+          <select id="subtree-select"></select>
+        </label>
+        <button id="btn-recompute">只重算该子树并比较渲染次数</button>
+      </div>
+      <table id="compare-table" hidden>
+        <thead>
+          <tr><th>组件</th><th>重算前渲染次数</th><th>重算后渲染次数</th><th>差值</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script src="probe.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

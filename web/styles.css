@@ -1,0 +1,82 @@
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
+  background: #f5f6f8;
+  color: #1f2329;
+}
+header {
+  background: #1f2329;
+  color: #fff;
+  padding: 12px 20px;
+}
+header h1 { font-size: 18px; margin: 0 0 8px; }
+.session-bar { display: flex; gap: 16px; align-items: center; font-size: 13px; }
+.session-bar select { margin-left: 6px; }
+.muted { color: #8a8f99; font-size: 12px; font-weight: normal; }
+header .muted { color: #9aa3b2; }
+.notice {
+  background: #b45309;
+  color: #fff;
+  border-radius: 4px;
+  padding: 2px 8px;
+  font-size: 12px;
+}
+main {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  padding: 16px 20px;
+}
+.panel {
+  background: #fff;
+  border: 1px solid #e3e6eb;
+  border-radius: 8px;
+  padding: 14px 16px;
+}
+.panel h2 { font-size: 15px; margin: 0 0 10px; }
+.panel h3 { font-size: 13px; margin: 12px 0 6px; }
+#detail-panel { grid-column: 1 / -1; }
+.columns { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.demo-tree {
+  border: 1px dashed #c4c9d1;
+  border-radius: 6px;
+  padding: 10px;
+  margin-bottom: 10px;
+  font-family: ui-monospace, monospace;
+  font-size: 13px;
+  line-height: 1.7;
+}
+.demo-tree .boundary { color: #b45309; }
+.demo-tree .leaf { color: #166534; }
+button {
+  background: #2563eb;
+  color: #fff;
+  border: 0;
+  border-radius: 6px;
+  padding: 6px 12px;
+  font-size: 13px;
+  cursor: pointer;
+}
+button:hover { background: #1d4ed8; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #eceef1; }
+th { color: #6b7280; font-weight: 600; }
+tbody tr { cursor: pointer; }
+tbody tr:hover { background: #f3f6fb; }
+tbody tr.selected { background: #e0eaff; }
+ul { margin: 0; padding-left: 18px; font-size: 13px; }
+li { margin: 3px 0; }
+.tag {
+  display: inline-block;
+  border-radius: 4px;
+  padding: 0 6px;
+  font-size: 11px;
+  margin-right: 4px;
+  background: #eef2f7;
+  color: #374151;
+}
+.tag.fixed { background: #dcfce7; color: #166534; }
+.recompute-bar { display: flex; gap: 12px; align-items: center; margin-bottom: 10px; }
+.delta-pos { color: #b91c1c; }
+.delta-neg { color: #166534; }
