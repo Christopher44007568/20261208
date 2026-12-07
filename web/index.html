@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>文档安全打印编排器</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="topbar">
+<h1>文档安全打印编排器</h1>
+<p class="sub">按页面类型隐藏敏感字段 · 控制分页 · 生成打印清单 · 预览禁用嵌入脚本</p>
+</header>
+
+<main class="workspace">
+<section class="panel" aria-labelledby="cfg-title">
+<h2 id="cfg-title">1. 筛选与安全策略</h2>
+<label>文档
+<select id="docSelect">
+<option value="doc-1001">doc-1001 员工综合档案</option>
+<option value="doc-empty">doc-empty 空归档文档（空结果样例）</option>
+</select>
+</label>
+<fieldset>
+<legend>包含的页面类型</legend>
+<label><input type="checkbox" class="type-filter" value="cover" checked> 封面</label>
+<label><input type="checkbox" class="type-filter" value="profile" checked> 个人信息</label>
+<label><input type="checkbox" class="type-filter" value="finance" checked> 薪酬</label>
+<label><input type="checkbox" class="type-filter" value="medical" checked> 体检</label>
+<label><input type="checkbox" class="type-filter" value="generic" checked> 通用</label>
+</fieldset>
+<fieldset>
+<legend>隐藏方式</legend>
+<label><input type="radio" name="maskMode" value="redact" checked> 脱敏占位（保留字段行）</label>
+<label><input type="radio" name="maskMode" value="remove"> 直接移除字段</label>
+</fieldset>
+<label>每页字段上限（0 = 按源页面分页）
+<input type="number" id="pageSize" min="0" max="20" value="0">
+</label>
+<div class="actions">
+<button id="applyBtn" type="button">应用安全筛选</button>
+<button id="previewBtn" type="button" disabled>进入打印预览</button>
+<button id="restoreBtn" type="button" disabled>恢复完整数据</button>
+<button id="bumpBtn" type="button">模拟他人并发修改</button>
+</div>
+<div id="statusLine" class="status" role="status" aria-live="polite"></div>
+</section>
+
+<section class="panel" aria-labelledby="screen-title">
+<h2 id="screen-title">2. 屏幕视图（完整数据）</h2>
+<p class="hint">退出预览后，滚动位置、焦点元素与字段显示状态都会恢复到这里。</p>
+<div id="screenView" class="screen-view" tabindex="0"></div>
+</section>
+</main>
+
+<div id="previewOverlay" class="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="preview-title">
+<div class="preview-shell">
+<div class="preview-toolbar">
+<h2 id="preview-title">安全打印预览</h2>
+<div>
+<button id="doPrintBtn" type="button">打印</button>
+<button id="exitBtn" type="button">退出预览</button>
+</div>
+</div>
+<p class="hint" id="previewHint"></p>
+<div id="previewBody" class="preview-body"></div>
+<h3>打印清单（与可见页面同版本）</h3>
+<div id="manifestView"></div>
+</div>
+</div>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
