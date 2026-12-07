@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>翻译缺失回退解释器</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>翻译缺失回退解释器</h1>
+      <p class="subtitle">地区变体 → 基础语言 → 默认语言的命中顺序，空字符串已定义但不是有效译文</p>
+    </div>
+    <div class="status-cluster">
+      <span id="versionBadge" class="badge">版本 -</span>
+      <span id="latencyBadge" class="badge muted">模拟延迟 -</span>
+      <span id="loadingBadge" class="badge muted">空闲</span>
+    </div>
+  </header>
+
+  <section class="counters">
+    <div class="counter"><strong id="fullRefreshCount">0</strong><span>全量刷新次数</span></div>
+    <div class="counter"><strong id="incrementalCount">0</strong><span>增量重算次数</span></div>
+    <div class="counter"><strong id="lastRecomputed">0</strong><span>上次重算键数</span></div>
+    <div class="counter"><strong id="totalKeys">0</strong><span>当前键总数</span></div>
+    <div class="counter grow">
+      <label class="poll-line">
+        <input type="checkbox" id="autoPoll" />
+        自动轮询版本（If-None-Match / 304）
+      </label>
+      <button id="pollNowBtn" class="btn small">立即检查更新</button>
+    </div>
+  </section>
+
+  <main class="grid">
+    <section class="panel" id="lookupPanel">
+      <h2>1. 翻译键查找与回退解释</h2>
+      <div class="row">
+        <label>键
+          <input type="text" id="lookupKey" value="login.button" />
+        </label>
+        <label>请求地区
+          <select id="lookupLocale"></select>
+        </label>
+        <button id="lookupBtn" class="btn">本地解释</button>
+        <button id="lookupServerBtn" class="btn ghost">服务端校验（含模拟延迟）</button>
+      </div>
+      <div id="lookupResult" class="lookup-result"></div>
+    </section>
+
+    <section class="panel" id="editorPanel">
+      <h2>2. 资源包编辑器（修改后只重算受影响键）</h2>
+      <p class="hint">清空输入框后“保存”会写入<strong>空字符串</strong>（已定义但非有效回退）；“删除键”会移除来源对象并恢复原候选列表。</p>
+      <div class="table-wrap">
+        <table id="editorTable">
+          <thead></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel wide" id="explainPanel">
+      <h2>3. 全量回退解释（按键增量更新，不整体刷新）</h2>
+      <div class="table-wrap">
+        <table id="explainTable">
+          <thead>
+            <tr>
+              <th>翻译键</th>
+              <th>请求地区</th>
+              <th>回退链（按顺序）</th>
+              <th>命中来源</th>
+              <th>最终译文</th>
+              <th>最近更新</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel wide" id="diffPanel">
+      <h2>4. 版本比较</h2>
+      <div class="row">
+        <label>旧版本 <select id="diffFrom"></select></label>
+        <label>新版本 <select id="diffTo"></select></label>
+        <button id="diffBtn" class="btn">比较版本</button>
+        <span id="diffMeta" class="muted"></span>
+      </div>
+      <div class="table-wrap">
+        <table id="diffTable">
+          <thead>
+            <tr><th>地区</th><th>键</th><th>旧值</th><th>新值</th><th>变化类型</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="app.js"></script>
+</body>
+</html>
