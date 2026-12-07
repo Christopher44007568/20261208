@@ -1,0 +1,110 @@
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  background: #f4f6f8;
+  color: #1f2933;
+}
+header {
+  background: #1f2933;
+  color: #fff;
+  padding: 20px 28px;
+}
+header h1 { margin: 0 0 6px; font-size: 20px; }
+header .sub { margin: 0; font-size: 13px; color: #9fb3c8; }
+main { max-width: 960px; margin: 20px auto; padding: 0 16px; }
+.panel {
+  background: #fff;
+  border: 1px solid #d9e2ec;
+  border-radius: 8px;
+  padding: 16px;
+  margin-bottom: 16px;
+}
+.panel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.panel h2 { margin: 0 0 10px; font-size: 16px; }
+.panel-head h2 { margin: 0; }
+textarea {
+  width: 100%;
+  margin-top: 10px;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 13px;
+  border: 1px solid #bcccdc;
+  border-radius: 6px;
+  padding: 8px;
+  resize: vertical;
+}
+.actions { display: flex; gap: 10px; align-items: center; margin-top: 10px; }
+button {
+  background: #2680c2;
+  color: #fff;
+  border: 0;
+  border-radius: 6px;
+  padding: 7px 14px;
+  cursor: pointer;
+  font-size: 13px;
+}
+button:disabled { background: #9fb3c8; cursor: not-allowed; }
+select { font-size: 13px; padding: 4px; }
+.banner {
+  margin-top: 10px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-size: 13px;
+}
+.banner.ok { background: #e3f2e1; color: #1e6b2f; }
+.banner.degraded { background: #fff3cd; color: #8a6d1a; }
+.banner.error { background: #fde2e1; color: #a02525; }
+.hidden { display: none; }
+.count { font-size: 14px; font-weight: 600; color: #b02a2a; }
+.risk-list { list-style: none; margin: 12px 0 0; padding: 0; }
+.risk-item {
+  border: 1px solid #d9e2ec;
+  border-left: 4px solid #b02a2a;
+  border-radius: 6px;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  font-size: 13px;
+}
+.risk-item .badge {
+  background: #b02a2a;
+  color: #fff;
+  border-radius: 4px;
+  padding: 2px 8px;
+  font-size: 12px;
+}
+.risk-item code {
+  background: #eef2f6;
+  border-radius: 4px;
+  padding: 1px 6px;
+  font-size: 12px;
+  word-break: break-all;
+}
+.risk-item .grow { flex: 1; min-width: 200px; }
+.muted { color: #627d98; font-size: 13px; }
+dialog {
+  border: 1px solid #bcccdc;
+  border-radius: 8px;
+  max-width: 720px;
+  width: 90%;
+}
+dialog pre {
+  background: #102a43;
+  color: #d9e2ec;
+  padding: 12px;
+  border-radius: 6px;
+  white-space: pre-wrap;
+  word-break: break-all;
+  font-size: 12px;
+}
+dialog dl { display: grid; grid-template-columns: 90px 1fr; gap: 4px 10px; font-size: 13px; }
+dialog dt { color: #627d98; }
+dialog dd { margin: 0; font-family: ui-monospace, Consolas, monospace; }
