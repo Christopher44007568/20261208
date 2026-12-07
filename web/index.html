@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>分层数据聚合编辑器</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <h1>分层数据聚合编辑器</h1>
+    <div class="toolbar">
+      <label>指标
+        <select id="measure-select"></select>
+      </label>
+      <label>叶子口径
+        <select id="leaf-method"></select>
+      </label>
+      <label>行小计口径
+        <select id="row-method"></select>
+      </label>
+      <label>列小计口径
+        <select id="col-method"></select>
+      </label>
+      <button id="reset-btn" type="button">恢复默认（保留视口）</button>
+      <button id="facts-btn" type="button">查看原始事实</button>
+    </div>
+  </header>
+
+  <section class="legend" aria-label="状态图例">
+    <span class="chip chip-value">已计算</span>
+    <span class="chip chip-zero">真实零值 0</span>
+    <span class="chip chip-empty">无样本区间 —</span>
+    <span class="chip chip-missing">数值缺失 ⊘</span>
+    <span class="chip chip-gap">依赖缺口 ⚠ 占位非答案</span>
+    <span class="chip chip-pending">计算中 …</span>
+  </section>
+
+  <section class="filters">
+    <div class="filter-group">
+      <strong>行轴筛选</strong>
+      <div id="row-filters" class="filter-list"></div>
+    </div>
+    <div class="filter-group">
+      <strong>列轴筛选</strong>
+      <div id="col-filters" class="filter-list"></div>
+    </div>
+    <p class="filter-hint">取消勾选仅隐藏轴成员，其事实仍计入上级聚合；隐藏贡献在下方缺口面板单列。</p>
+  </section>
+
+  <main class="grid-wrap" id="grid-wrap">
+    <table id="pivot-table"></table>
+  </main>
+
+  <section class="gaps">
+    <h2>依赖缺口（与最终结果分开展示）</h2>
+    <div id="gap-list" class="gap-list"></div>
+  </section>
+
+  <footer class="statusbar">
+    <span id="status-text">初始化中…</span>
+    <span id="selection-text"></span>
+    <span id="revision-text"></span>
+  </footer>
+
+  <dialog id="facts-dialog">
+    <h2>原始事实表（边界数据）</h2>
+    <pre id="facts-pre"></pre>
+    <form method="dialog"><button>关闭</button></form>
+  </dialog>
+
+  <script src="agg-core.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

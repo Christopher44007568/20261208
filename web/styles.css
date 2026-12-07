@@ -1,0 +1,144 @@
+:root {
+  --bg: #f5f7fa;
+  --panel: #ffffff;
+  --line: #d9dee7;
+  --text: #1f2937;
+  --muted: #6b7280;
+  --accent: #2563eb;
+  --zero-bg: #e8f5e9;
+  --empty-bg: #f3f4f6;
+  --missing-bg: #fff7ed;
+  --gap-bg: #fef2f2;
+  --pending-bg: #eef2ff;
+  --selected: #bfdbfe;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font: 14px/1.5 -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  color: var(--text);
+  background: var(--bg);
+}
+
+.topbar {
+  padding: 12px 20px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+}
+.topbar h1 { margin: 0 0 8px; font-size: 18px; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.toolbar label { display: flex; flex-direction: column; font-size: 12px; color: var(--muted); }
+.toolbar select, .toolbar button {
+  margin-top: 2px;
+  padding: 5px 8px;
+  font-size: 13px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fff;
+}
+.toolbar button { cursor: pointer; align-self: flex-end; }
+.toolbar button:hover { border-color: var(--accent); color: var(--accent); }
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 20px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+}
+.chip {
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  border: 1px solid var(--line);
+}
+.chip-value { background: #eff6ff; }
+.chip-zero { background: var(--zero-bg); }
+.chip-empty { background: var(--empty-bg); color: var(--muted); }
+.chip-missing { background: var(--missing-bg); }
+.chip-gap { background: var(--gap-bg); border-color: #fca5a5; }
+.chip-pending { background: var(--pending-bg); color: var(--accent); }
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  padding: 12px 20px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+}
+.filter-group { min-width: 260px; }
+.filter-list { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 6px; }
+.filter-list label { font-size: 13px; font-weight: normal; display: inline-flex; gap: 4px; }
+.filter-hint { flex-basis: 100%; margin: 4px 0 0; font-size: 12px; color: var(--muted); }
+
+.grid-wrap {
+  margin: 16px 20px;
+  overflow: auto;
+  max-height: 56vh;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+}
+table { border-collapse: collapse; width: 100%; }
+th, td {
+  border: 1px solid var(--line);
+  padding: 6px 10px;
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+thead th {
+  position: sticky;
+  top: 0;
+  background: #f8fafc;
+  z-index: 2;
+  text-align: center;
+}
+tbody th {
+  position: sticky;
+  left: 0;
+  background: #f8fafc;
+  z-index: 1;
+  text-align: left;
+}
+.indent-1 { padding-left: 22px; }
+.subtotal-row > th, .subtotal-row > td { background: #f1f5f9; font-weight: 600; }
+.subtotal-col { background: #f1f5f9; font-weight: 600; }
+
+td.cell { cursor: pointer; }
+td.cell:hover { outline: 2px solid var(--accent); outline-offset: -2px; }
+td.selected { background: var(--selected) !important; }
+td.zero { background: var(--zero-bg); }
+td.empty { background: var(--empty-bg); color: var(--muted); }
+td.missing { background: var(--missing-bg); }
+td.gap { background: var(--gap-bg); color: #b91c1c; cursor: help; }
+td.pending { background: var(--pending-bg); color: var(--accent); }
+td.hidden-col { opacity: 0.35; }
+
+.gaps { margin: 0 20px 20px; padding: 14px 18px; background: var(--panel);
+  border: 1px solid #fca5a5; border-radius: 8px; }
+.gaps h2 { margin: 0 0 8px; font-size: 15px; color: #b91c1c; }
+.gap-list { display: grid; gap: 6px; }
+.gap-item { font-size: 13px; padding: 6px 10px; background: var(--gap-bg);
+  border-radius: 6px; border-left: 3px solid #ef4444; }
+.gap-kind { font-weight: 600; margin-right: 8px; }
+.gap-empty { color: var(--muted); font-size: 13px; }
+
+.statusbar {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  gap: 24px;
+  padding: 8px 20px;
+  background: var(--panel);
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+dialog { border: 1px solid var(--line); border-radius: 10px; max-width: 80vw; }
+dialog pre { max-height: 60vh; overflow: auto; font-size: 12px; }
