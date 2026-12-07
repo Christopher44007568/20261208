@@ -1,0 +1,7 @@
+# 本地联调运行时数据（修复状态与依据的持久化产物，不入库）
+server/data/runtime/*.json
+server/data/runtime/*.tmp
+
+# 编译产物
+/irw
+*.exe

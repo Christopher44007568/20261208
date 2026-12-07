@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>行内异常修复工作台</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">🛠</span>
+      <div>
+        <h1>行内异常修复工作台</h1>
+        <p>逐条修改 · 批量套用规则 · 回退上一建议 · 修复依据可追溯</p>
+      </div>
+    </div>
+    <div class="scenario-switch">
+      <label for="scenarioSelect">联调场景</label>
+      <select id="scenarioSelect"></select>
+      <button id="resetBtn" class="btn btn-ghost" title="重置当前场景为种子数据">重置场景</button>
+    </div>
+  </header>
+
+  <section class="toolbar">
+    <div class="toolbar-group">
+      <input id="filterInput" type="search" placeholder="筛选记录 / 字段 / 异常信息…" />
+      <select id="statusFilter">
+        <option value="all">全部状态</option>
+        <option value="open">待处理</option>
+        <option value="repaired">已修复</option>
+        <option value="failed">失败</option>
+        <option value="cancelled">已取消</option>
+      </select>
+      <span id="selectionInfo" class="selection-info">未选择记录</span>
+    </div>
+    <div class="toolbar-group">
+      <select id="ruleSelect"></select>
+      <button id="applySelectedBtn" class="btn btn-primary">对选中项套用规则</button>
+      <button id="commitSelectedBtn" class="btn btn-success">提交选中记录</button>
+    </div>
+  </section>
+
+  <main class="layout">
+    <section class="table-panel">
+      <div class="panel-head">
+        <h2>异常数据</h2>
+        <div class="legend">
+          <span class="chip chip-open">待处理</span>
+          <span class="chip chip-repaired">已修复</span>
+          <span class="chip chip-failed">失败</span>
+          <span class="chip chip-cancelled">已取消</span>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table id="dataTable">
+          <thead></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p id="emptyHint" class="empty-hint" hidden>当前筛选条件下没有匹配记录</p>
+    </section>
+
+    <aside class="side-panel">
+      <div class="panel-head">
+        <h2>修复依据</h2>
+        <span id="evidenceCount" class="muted"></span>
+      </div>
+      <p class="side-tip">依据与记录、字段版本绑定；刷新页面或调整筛选后仍然保留。</p>
+      <div id="evidenceList" class="evidence-list"></div>
+    </aside>
+  </main>
+
+  <section class="fault-panel">
+    <div class="panel-head">
+      <h2>本地联调故障注入（Go 后端）</h2>
+    </div>
+    <div class="fault-grid">
+      <label class="fault-item">
+        <input type="checkbox" id="faultTimeout" />
+        <span>建议接口首次调用返回超时，重试成功</span>
+      </label>
+      <label class="fault-item">
+        <span>下次建议超时的异常 ID（逗号分隔）</span>
+        <input type="text" id="faultTimeoutPending" placeholder="a-o1-cust" />
+      </label>
+      <label class="fault-item">
+        <span>套用规则必失败的异常 ID</span>
+        <input type="text" id="faultApplyIds" placeholder="a-o1-amt" />
+      </label>
+      <label class="fault-item">
+        <span>提交必失败的记录 ID</span>
+        <input type="text" id="faultCommitIds" placeholder="o-1002" />
+      </label>
+    </div>
+    <button id="saveFaultsBtn" class="btn btn-ghost">保存故障配置</button>
+  </section>
+
+  <div id="toast" class="toast" hidden></div>
+  <script src="app.js"></script>
+</body>
+</html>
