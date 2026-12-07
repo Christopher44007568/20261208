@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>翻译资源键批量重命名工作台</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>翻译资源键批量重命名工作台</h1>
+    <div class="scenario-bar">
+      <label for="scenario">联调场景：</label>
+      <select id="scenario"></select>
+      <span id="scenario-desc" class="muted"></span>
+      <button id="reset-fixtures" type="button">重置数据</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="panel">
+      <h2>重命名范围</h2>
+      <div class="row">
+        <label>对象 <input id="object" value="checkout" placeholder="如 checkout"></label>
+        <label>筛选 <input id="filter" placeholder="可选，键包含的子串"></label>
+      </div>
+      <h2>批量重命名对</h2>
+      <table id="pairs-table">
+        <thead><tr><th>旧键</th><th>新键</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <div class="row">
+        <button id="add-pair" type="button">添加一行</button>
+        <button id="load-mock" type="button">载入模拟请求</button>
+        <button id="preview" type="button" class="primary">预览影响</button>
+      </div>
+    </section>
+
+    <section class="panel" id="preview-panel" hidden>
+      <h2>预览：语言文件与模板引用</h2>
+      <div id="preview-summary"></div>
+      <div id="preview-pairs"></div>
+      <div class="row">
+        <button id="apply" type="button" class="primary">执行重命名</button>
+        <button id="undo" type="button" disabled>撤销</button>
+      </div>
+      <div id="apply-result"></div>
+    </section>
+
+    <section class="panel">
+      <h2>已保存结果（按对象 + 筛选）</h2>
+      <div id="saved-results" class="muted">暂无</div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

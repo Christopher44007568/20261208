@@ -1,0 +1,81 @@
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  background: #f4f5f7;
+  color: #1f2329;
+}
+header {
+  background: #1f2329;
+  color: #fff;
+  padding: 14px 24px;
+}
+header h1 { font-size: 18px; margin: 0 0 10px; }
+.scenario-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.scenario-bar select { padding: 4px 8px; }
+main { max-width: 1080px; margin: 20px auto; padding: 0 16px; }
+.panel {
+  background: #fff;
+  border: 1px solid #e3e6eb;
+  border-radius: 8px;
+  padding: 16px 20px;
+  margin-bottom: 16px;
+}
+.panel h2 { font-size: 15px; margin: 8px 0 12px; }
+.row { display: flex; gap: 12px; align-items: center; margin: 10px 0; flex-wrap: wrap; }
+label { font-size: 13px; display: flex; align-items: center; gap: 6px; }
+input[type="text"], input:not([type]) {
+  padding: 5px 8px;
+  border: 1px solid #c9cdd4;
+  border-radius: 4px;
+  font-size: 13px;
+}
+button {
+  padding: 6px 14px;
+  border: 1px solid #c9cdd4;
+  border-radius: 4px;
+  background: #fff;
+  cursor: pointer;
+  font-size: 13px;
+}
+button.primary { background: #1664ff; border-color: #1664ff; color: #fff; }
+button:disabled { opacity: 0.5; cursor: not-allowed; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #eef0f3; }
+.muted { color: #8a8f99; font-size: 12px; }
+.tag {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 10px;
+  font-size: 12px;
+  margin-right: 6px;
+}
+.tag.ok { background: #e8f7ee; color: #1a7f37; }
+.tag.conflict { background: #fff1f0; color: #cf1322; }
+.tag.duplicate { background: #fff7e6; color: #ad6800; }
+.tag.missing { background: #f0f0f0; color: #595959; }
+.pair-card {
+  border: 1px solid #e3e6eb;
+  border-radius: 6px;
+  padding: 10px 14px;
+  margin: 10px 0;
+}
+.pair-card h3 { font-size: 13px; margin: 0 0 8px; font-family: monospace; }
+.pair-card ul { margin: 4px 0; padding-left: 18px; font-size: 12px; }
+.pair-card code { background: #f4f5f7; padding: 1px 4px; border-radius: 3px; }
+.confirm-item { display: block; margin: 4px 0; font-size: 13px; }
+.banner {
+  padding: 10px 14px;
+  border-radius: 6px;
+  margin: 10px 0;
+  font-size: 13px;
+}
+.banner.success { background: #e8f7ee; color: #1a7f37; }
+.banner.error { background: #fff1f0; color: #cf1322; }
+.result-item {
+  border-left: 3px solid #1664ff;
+  padding: 6px 12px;
+  margin: 8px 0;
+  font-size: 13px;
+  background: #f8f9fb;
+}
