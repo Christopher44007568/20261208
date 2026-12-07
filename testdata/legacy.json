@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "name": "旧版审批流",
+  "entry": "start",
+  "nodes": [
+    { "id": "start", "title": "开始", "x": 80, "y": 120, "end": false },
+    { "id": "finish", "title": "结束", "x": 480, "y": 120, "end": true }
+  ],
+  "links": [
+    {
+      "id": "l-go",
+      "from": "start",
+      "to": "finish",
+      "on": "approve",
+      "when": "",
+      "rank": 1,
+      "effects": ["legacyAudit", "legacyLog"],
+      "fallback": false
+    }
+  ],
+  "effects": [
+    { "id": "legacyAudit", "title": "审计", "type": "emit", "var": "", "value": "", "signal": "audited" }
+  ],
+  "vars": [
+    { "id": "counter", "kind": "number", "init": 0 }
+  ]
+}

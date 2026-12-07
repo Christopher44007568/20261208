@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>状态机可视化编辑器</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">◆</span>
+      <strong>状态机可视化编辑器</strong>
+      <span id="sessionTag" class="session-tag">未连接</span>
+    </div>
+    <div class="toolbar">
+      <button id="btnNew" type="button">新建会话</button>
+      <button id="btnSample" type="button">载入示例</button>
+      <button id="btnImport" type="button">导入旧版本</button>
+      <button id="btnReplay" type="button">重放操作</button>
+      <button id="btnPublish" type="button" class="primary">发布</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside class="panel left">
+      <section>
+        <h2>画布工具</h2>
+        <div class="btn-grid">
+          <button id="btnAddState" type="button">+ 状态</button>
+          <button id="btnAddTransition" type="button">+ 转移</button>
+          <button id="btnAddAction" type="button">+ 动作</button>
+          <button id="btnAddVariable" type="button">+ 变量</button>
+        </div>
+      </section>
+      <section>
+        <h2>校验结果</h2>
+        <div id="analysisBox" class="analysis-box">
+          <p class="muted">尚未分析</p>
+        </div>
+        <p class="muted small">
+          增量重算区域：<span id="changedKeys" class="chips">—</span>
+        </p>
+      </section>
+      <section>
+        <h2>待映射动作</h2>
+        <div id="mappingBox" class="mapping-box">
+          <p class="muted">无待处理项</p>
+        </div>
+      </section>
+    </aside>
+
+    <section class="canvas-wrap">
+      <svg id="canvas" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3"
+                  orient="auto" markerUnits="strokeWidth">
+            <path d="M0,0 L0,6 L9,3 z" class="arrow-head"></path>
+          </marker>
+          <marker id="arrow-hit" markerWidth="10" markerHeight="10" refX="9" refY="3"
+                  orient="auto" markerUnits="strokeWidth">
+            <path d="M0,0 L0,6 L9,3 z" class="arrow-head-hit"></path>
+          </marker>
+        </defs>
+        <g id="edgeLayer"></g>
+        <g id="nodeLayer"></g>
+      </svg>
+      <div id="toast" class="toast hidden"></div>
+    </section>
+
+    <aside class="panel right">
+      <section>
+        <h2>属性</h2>
+        <div id="editorForm" class="editor-form">
+          <p class="muted">在画布中选择一个状态或转移进行编辑。</p>
+        </div>
+      </section>
+      <section>
+        <h2>场景模拟</h2>
+        <div class="scenario">
+          <label>变量覆盖（修改后重跑会清除旧高亮）</label>
+          <div id="scenarioVars" class="scenario-vars"></div>
+          <label>事件序列（逗号分隔）</label>
+          <input id="scenarioEvents" type="text" placeholder="submit, result, submit">
+          <div class="btn-grid">
+            <button id="btnRun" type="button" class="primary">运行模拟</button>
+            <button id="btnRerun" type="button">重跑当前场景</button>
+            <button id="btnClearTrace" type="button">清除高亮</button>
+          </div>
+        </div>
+      </section>
+      <section>
+        <h2>完整命中路径</h2>
+        <ol id="tracePath" class="trace-path">
+          <li class="muted">尚未运行</li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
