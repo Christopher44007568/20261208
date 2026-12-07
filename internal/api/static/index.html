@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>双向标点插入规则器</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="masthead">
+      <div>
+        <p class="eyebrow">BIDI PUNCTUATION · LOCAL RULER</p>
+        <h1>双向标点插入规则器</h1>
+        <p class="lede">为阿拉伯文与拉丁文混排选择括号、逗号、引号方向，实时查看逻辑文本，并以字节精确撤销。</p>
+      </div>
+      <div class="masthead-badges">
+        <span class="badge" id="controlBadge">隐藏控制符 0</span>
+        <span class="badge muted" id="modeBadge">显示方向 RTL</span>
+      </div>
+    </header>
+
+    <section class="workspace">
+      <article class="card editor-card">
+        <div class="card-head">
+          <div>
+            <p class="kicker">输入</p>
+            <h2>混合文本与规则</h2>
+          </div>
+          <div class="segmented" role="group" aria-label="段落显示方向">
+            <button type="button" data-dir="ltr">LTR</button>
+            <button type="button" data-dir="rtl" class="active" aria-pressed="true">RTL</button>
+          </div>
+        </div>
+
+        <label class="field-label" for="editor">源文本 <span class="subtle">（切换方向只改变显示，不改动字符）</span></label>
+        <div class="editor-wrap">
+          <textarea id="editor" dir="rtl" spellcheck="false" autocomplete="off"></textarea>
+        </div>
+        <div class="meta-line">
+          <span id="selectionInfo">未选择文本</span>
+          <span id="editorStats">— 字符 · — 控制符</span>
+        </div>
+
+        <div class="action-row">
+          <button type="button" id="undoBtn" class="primary">撤销最近插入</button>
+          <button type="button" id="undoAllBtn" class="ghost">撤销全部</button>
+          <button type="button" id="copyBtn">复制语义文本</button>
+          <button type="button" id="resetBtn" class="ghost">恢复示例</button>
+        </div>
+
+        <p id="status" class="status" role="status"></p>
+
+        <div class="rules" aria-label="标点插入规则">
+          <div class="rule-row">
+            <div class="rule-name"><span>括号</span><small>围绕选区</small></div>
+            <select id="bracketPair" aria-label="括号样式">
+              <option value="()">( )</option>
+              <option value="[]">[ ]</option>
+              <option value="{}">{ }</option>
+              <option value="（）">（ ）</option>
+              <option value="「」">「 」</option>
+              <option value="﴿﴾">﴿ ﴾</option>
+            </select>
+            <select id="bracketDir" aria-label="括号方向">
+              <option value="auto">自动方向</option>
+              <option value="ltr">强制 LTR</option>
+              <option value="rtl">强制 RTL</option>
+            </select>
+            <button type="button" data-apply="bracket">插入括号</button>
+          </div>
+          <div class="rule-row">
+            <div class="rule-name"><span>逗号</span><small>插入到选区末尾</small></div>
+            <select id="commaGlyph" aria-label="逗号样式">
+              <option value=",">拉丁逗号 ,</option>
+              <option value="،">阿拉伯逗号 ،</option>
+            </select>
+            <select id="commaDir" aria-label="逗号方向">
+              <option value="auto">自动方向</option>
+              <option value="ltr">强制 LTR</option>
+              <option value="rtl">强制 RTL</option>
+            </select>
+            <button type="button" data-apply="comma">插入逗号</button>
+          </div>
+          <div class="rule-row">
+            <div class="rule-name"><span>引号</span><small>围绕选区</small></div>
+            <select id="quoteStyle" aria-label="引号样式">
+              <option value="curly">“ ”</option>
+              <option value="guillemet">« »</option>
+              <option value="straight">" "</option>
+              <option value="arabic">» «</option>
+            </select>
+            <select id="quoteDir" aria-label="引号方向">
+              <option value="auto">自动方向</option>
+              <option value="ltr">强制 LTR</option>
+              <option value="rtl">强制 RTL</option>
+            </select>
+            <button type="button" data-apply="quote">插入引号</button>
+          </div>
+        </div>
+
+        <div class="tip">
+          <span class="tip-mark">i</span>
+          重复点击同一规则若目标已存在，隔离符不会重复累积；撤销按钮总是回到精确的上一个文本快照。
+        </div>
+      </article>
+
+      <article class="card preview-card">
+        <div class="card-head">
+          <div>
+            <p class="kicker">输出</p>
+            <h2>实时预览</h2>
+          </div>
+          <button type="button" id="previewCopyBtn" class="ghost">复制预览</button>
+        </div>
+
+        <div id="preview" class="preview" dir="rtl" aria-live="polite"></div>
+        <div class="preview-foot">
+          <span>显示方向仅影响排版</span>
+          <span id="previewStats">逻辑顺序 · 0 控制符</span>
+        </div>
+
+        <div class="inspect-toggle">
+          <label>
+            <input type="checkbox" id="showControls">
+            以可见标记展示隐藏控制符
+          </label>
+        </div>
+        <div id="controlInspect" class="control-inspect" hidden></div>
+
+        <div class="history">
+          <div class="history-head">
+            <h3>撤销历史</h3>
+            <span id="historyCount">0 步</span>
+          </div>
+          <ol id="historyList" class="history-list">
+            <li class="empty">尚未插入规则。</li>
+          </ol>
+        </div>
+
+        <div id="skippedPanel" class="skipped" hidden></div>
+      </article>
+    </section>
+
+    <section class="workspace lower">
+      <article class="card records-card">
+        <div class="card-head">
+          <div>
+            <p class="kicker">本地服务</p>
+            <h2>按业务键读取模拟记录</h2>
+          </div>
+          <span id="recordSource" class="badge muted">未加载</span>
+        </div>
+        <div class="record-controls">
+          <input id="businessKey" value="bidi-punctuation" aria-label="业务键" spellcheck="false">
+          <button type="button" id="loadRecords">读取</button>
+          <button type="button" id="retryRecords" class="ghost" disabled>重试</button>
+        </div>
+        <label class="check-line">
+          <input type="checkbox" id="simulateFailure" checked>
+          模拟上游首次失败，用于验证本地重试
+        </label>
+        <p id="recordStatus" class="status">输入业务键后读取；同一键重复请求返回相同记录。</p>
+        <ul id="recordList" class="record-list"></ul>
+      </article>
+
+      <article class="card notes-card">
+        <p class="kicker">语义保证</p>
+        <h2>可逆与可恢复</h2>
+        <ul>
+          <li>规则只写入 Unicode 隔离控制符，不永久保留不可见字符：复制与语义输出会全部剥离。</li>
+          <li>每次插入保存完整前后快照，撤销恢复原始字节，嵌套规则也只撤销一层。</li>
+          <li>重复同规则会识别已有隔离包装并跳过，不叠加第二层隔离符。</li>
+          <li>被跳过或已隔离的内容仍记录在撤销快照中，撤销后完全可恢复。</li>
+          <li>段落方向是纯显示属性；复制始终输出逻辑（语义）顺序。</li>
+        </ul>
+        <div class="endpoint">
+          <code>GET /api/v1/records/{key}</code>
+          <code>POST /api/v1/rules/apply</code>
+          <code>POST /api/v1/rules/undo</code>
+        </div>
+      </article>
+    </section>
+  </main>
+  <script src="/app.js"></script>
+</body>
+</html>
