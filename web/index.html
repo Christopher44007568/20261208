@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>层级表头映射冲突台</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <h1>层级表头映射冲突台</h1>
+    <div class="entry-controls">
+      <label>当前入口
+        <select id="entrySource">
+          <option value="toolbar">工具栏入口</option>
+          <option value="side-panel">侧边栏入口</option>
+          <option value="modal-dialog">弹窗入口</option>
+        </select>
+      </label>
+      <span class="entry-id">入口ID：<code id="entryId">-</code></span>
+      <button id="openSecondEntry" type="button">并行打开第二入口</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="panel panel-tree">
+      <div class="panel-head">
+        <h2>多级表头（可拖动分组/字段）</h2>
+        <p class="hint">按字段身份维护映射，拖动只改位置，已确认映射不会自动改绑。</p>
+      </div>
+      <div id="headerTree" class="header-tree"></div>
+    </section>
+
+    <section class="panel panel-mapping">
+      <div class="panel-head">
+        <h2>映射编辑</h2>
+        <p class="hint">每个叶子字段选择目标字段，预览后再批量应用。</p>
+      </div>
+      <table class="mapping-table">
+        <thead>
+          <tr>
+            <th>表头字段（身份ID）</th>
+            <th>源类型</th>
+            <th>目标字段</th>
+            <th>状态</th>
+          </tr>
+        </thead>
+        <tbody id="mappingBody"></tbody>
+      </table>
+      <div class="actions">
+        <button id="previewBtn" type="button">预览冲突与受影响字段</button>
+        <button id="applyBtn" type="button" class="primary" disabled>批量应用</button>
+        <button id="undoBtn" type="button">撤销</button>
+        <button id="resetBtn" type="button" class="ghost">恢复初始数据</button>
+      </div>
+    </section>
+
+    <section class="panel panel-conflicts">
+      <div class="panel-head">
+        <h2>冲突台</h2>
+        <div class="conflict-tabs">
+          <button class="tab active" data-kind="all">全部 <span id="cntAll">0</span></button>
+          <button class="tab" data-kind="duplicate_target">重复目标 <span id="cntDup">0</span></button>
+          <button class="tab" data-kind="missing_field">缺失字段 <span id="cntMiss">0</span></button>
+          <button class="tab" data-kind="type_conflict">类型冲突 <span id="cntType">0</span></button>
+        </div>
+      </div>
+      <ul id="conflictList" class="conflict-list"></ul>
+
+      <div class="affected">
+        <h3>批量应用前 · 受影响字段</h3>
+        <table>
+          <thead>
+            <tr><th>字段</th><th>分组路径</th><th>目标</th><th>类型</th><th>兼容性</th></tr>
+          </thead>
+          <tbody id="affectedBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel panel-history">
+      <div class="panel-head">
+        <h2>映射历史 <span class="readonly-tag">只读</span></h2>
+        <p class="hint">其他入口并行操作时历史仍可查看，当前操作不受影响。</p>
+      </div>
+      <ul id="historyList" class="history-list"></ul>
+      <details class="stub-log">
+        <summary>Go 接口桩请求记录（来源 / 异常原因）</summary>
+        <ul id="requestList"></ul>
+      </details>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status"></div>
+  <script src="app.js"></script>
+</body>
+</html>
