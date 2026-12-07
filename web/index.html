@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>地区电话输入格式化器</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="card">
+      <h1>地区电话输入格式化器</h1>
+
+      <div class="row">
+        <label for="region">地区</label>
+        <select id="region" data-region>
+          <option value="ZZ">ZZ（未知规则）</option>
+        </select>
+
+        <label for="mode">接口状态</label>
+        <select id="mode" data-mode>
+          <option value="online" selected>成功 online</option>
+          <option value="offline">离线 offline</option>
+          <option value="timeout">超时 timeout</option>
+        </select>
+      </div>
+
+      <div class="row">
+        <label for="phone">电话号码</label>
+        <input
+          id="phone"
+          data-phone-input
+          type="tel"
+          autocomplete="off"
+          spellcheck="false"
+          aria-describedby="status"
+        />
+      </div>
+
+      <div class="confirm" data-confirm hidden>
+        <p data-confirm-text></p>
+        <div class="row">
+          <button type="button" data-confirm-yes>确认切换并替换前缀</button>
+          <button type="button" class="ghost" data-confirm-no>取消，保留当前地区</button>
+        </div>
+      </div>
+
+      <p id="status" class="status" data-status></p>
+
+      <section>
+        <h2>格式化任务</h2>
+        <button type="button" data-cancel-all>取消全部运行中任务</button>
+        <ul class="jobs" data-jobs></ul>
+      </section>
+    </main>
+    <script type="module">
+      import { bootstrap } from './app.js';
+      bootstrap();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,97 @@
+:root {
+  color-scheme: light dark;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+body {
+  margin: 0;
+  display: grid;
+  place-items: start center;
+  padding: 2rem;
+}
+
+.card {
+  width: min(640px, 100%);
+  border: 1px solid #8884;
+  border-radius: 12px;
+  padding: 1.5rem;
+  box-shadow: 0 8px 30px #0001;
+}
+
+h1 {
+  margin: 0 0 1rem;
+  font-size: 1.25rem;
+}
+
+h2 {
+  font-size: 1rem;
+  margin: 1rem 0 0.5rem;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+  flex-wrap: wrap;
+}
+
+label {
+  font-weight: 600;
+}
+
+input,
+select,
+button {
+  font: inherit;
+  padding: 0.45rem 0.6rem;
+  border-radius: 8px;
+  border: 1px solid #8886;
+}
+
+input[data-phone-input] {
+  flex: 1;
+  min-width: 220px;
+  letter-spacing: 0.02em;
+}
+
+button {
+  cursor: pointer;
+}
+
+button.ghost {
+  background: transparent;
+}
+
+.confirm {
+  border: 1px solid #d9a400;
+  background: #d9a4001a;
+  border-radius: 10px;
+  padding: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.confirm p {
+  margin: 0 0 0.5rem;
+}
+
+.status {
+  font-size: 0.85rem;
+  opacity: 0.85;
+  min-height: 1.2em;
+}
+
+.jobs {
+  list-style: none;
+  padding: 0;
+  margin: 0.5rem 0 0;
+  font-size: 0.85rem;
+}
+
+.jobs li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0;
+  border-bottom: 1px solid #8883;
+}
