@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Office 粘贴内容桥 · 编辑器</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="app-header">
+      <h1>Office 粘贴内容桥</h1>
+      <p id="version-line" class="version-line">正在核对粘贴桥版本…</p>
+    </header>
+
+    <main>
+      <section class="editor-card">
+        <div class="toolbar">
+          <span class="hint">从 Word / Excel / PowerPoint 复制内容后在此处粘贴（Ctrl/Cmd+V）</span>
+        </div>
+        <div id="editor" class="editor" contenteditable="true" spellcheck="false">
+          <p>把办公文档内容粘贴到这里试试。</p>
+        </div>
+        <p id="status-line" class="status-line">就绪</p>
+      </section>
+    </main>
+
+    <dialog id="import-dialog" class="import-dialog">
+      <form method="dialog" class="dialog-inner">
+        <h2>导入预览</h2>
+        <p id="dialog-meta" class="dialog-meta"></p>
+        <div id="dialog-preview" class="dialog-preview"></div>
+        <progress id="progress-bar" value="0" max="100"></progress>
+        <div class="dialog-actions">
+          <button type="button" id="confirm-import" value="confirm">确认导入</button>
+          <button type="button" id="cancel-import" value="cancel" class="secondary">取消</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script type="module" src="editor.js"></script>
+  </body>
+</html>

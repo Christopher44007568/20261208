@@ -1,0 +1,169 @@
+:root {
+  --bg: #f5f6f8;
+  --card: #ffffff;
+  --border: #d9dde3;
+  --accent: #2f6feb;
+  --danger: #c0392b;
+  --muted: #6b7280;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  background: var(--bg);
+  color: #1f2933;
+}
+
+.app-header {
+  padding: 20px 32px 8px;
+}
+
+.app-header h1 {
+  margin: 0 0 4px;
+  font-size: 22px;
+}
+
+.version-line {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+main {
+  padding: 16px 32px 32px;
+}
+
+.editor-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.toolbar {
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--border);
+  background: #fafbfc;
+}
+
+.hint {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.editor {
+  min-height: 360px;
+  padding: 20px 24px;
+  outline: none;
+  line-height: 1.65;
+}
+
+.editor table,
+.dialog-preview table {
+  border-collapse: collapse;
+  margin: 8px 0;
+}
+
+.editor td,
+.editor th,
+.dialog-preview td,
+.dialog-preview th {
+  border: 1px solid var(--border);
+  padding: 6px 10px;
+}
+
+.status-line {
+  margin: 0;
+  padding: 10px 16px;
+  border-top: 1px solid var(--border);
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.import-dialog {
+  width: min(760px, 92vw);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 0;
+}
+
+.dialog-inner {
+  padding: 20px 24px;
+  margin: 0;
+}
+
+.dialog-inner h2 {
+  margin: 0 0 8px;
+  font-size: 18px;
+}
+
+.dialog-meta {
+  font-size: 12px;
+  color: var(--muted);
+  margin: 0 0 12px;
+}
+
+.dialog-preview {
+  max-height: 46vh;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px 18px;
+  background: #fff;
+}
+
+progress {
+  width: 100%;
+  margin-top: 14px;
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+button {
+  padding: 8px 18px;
+  border-radius: 8px;
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: #fff;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+button.secondary {
+  background: #fff;
+  color: #1f2933;
+  border-color: var(--border);
+}
+
+.paste-annotation {
+  display: block;
+  margin: 8px 0;
+  padding: 8px 12px;
+  border-left: 3px solid var(--accent);
+  background: #eef4ff;
+  font-size: 13px;
+}
+
+.paste-annotation-ref {
+  color: var(--accent);
+  font-size: 0.8em;
+}
+
+.paste-image-placeholder {
+  display: inline-block;
+  padding: 4px 8px;
+  border: 1px dashed var(--danger);
+  border-radius: 6px;
+  color: var(--danger);
+  font-size: 12px;
+  background: #fdecea;
+}
