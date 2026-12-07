@@ -1,0 +1,10 @@
+{
+  "name": "observer-compat-wrapper",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "ResizeObserver/IntersectionObserver compat wrappers with polling fallback",
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  }
+}
