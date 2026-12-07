@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>模板注入预览隔离器</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1>模板注入预览隔离器</h1>
+    <div class="topbar-actions">
+      <label class="check"><input type="checkbox" id="failOnce"> 模拟首次失败（重试演示）</label>
+      <label class="check">循环预算
+        <input type="number" id="loopBudget" value="10000" min="1" step="1">
+      </label>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside class="sidebar">
+      <div class="sidebar-head">
+        <h2>模板</h2>
+        <button id="newTemplate" type="button">新建</button>
+      </div>
+      <ul id="templateList" class="template-list"></ul>
+    </aside>
+
+    <section class="editor-pane">
+      <div class="pane-head">
+        <input id="templateName" class="name-input" placeholder="模板名称">
+        <div class="pane-actions">
+          <button id="saveTemplate" type="button">保存</button>
+          <button id="renderTemplate" type="button" class="primary">渲染预览</button>
+          <button id="exportTemplate" type="button">导出</button>
+        </div>
+      </div>
+      <div class="editor-grid">
+        <div class="source-col">
+          <h3>模板源码</h3>
+          <textarea id="templateSource" spellcheck="false"
+            placeholder="{{ name }} / {{if cond}}...{{endif}} / {{each item in items}}...{{endeach}}"></textarea>
+        </div>
+        <div class="data-col">
+          <h3>变量数据（JSON）</h3>
+          <textarea id="templateData" spellcheck="false" class="mono"></textarea>
+          <p class="hint">仅支持 JSON 对象，变量在隔离区域渲染。</p>
+        </div>
+      </div>
+
+      <div id="diagnostic" class="diagnostic hidden" role="alert"></div>
+      <div id="loopNotice" class="loop-notice hidden"></div>
+
+      <div class="preview-head">
+        <h3>隔离预览（脚本不执行）</h3>
+        <span id="renderMeta" class="render-meta"></span>
+      </div>
+      <iframe id="preview" title="隔离预览区域"
+        sandbox="" referrerpolicy="no-referrer"></iframe>
+    </section>
+
+    <aside class="records-pane">
+      <div class="sidebar-head">
+        <h2>操作记录（只读）</h2>
+        <button id="refreshRecords" type="button">刷新</button>
+      </div>
+      <ul id="recordList" class="record-list"></ul>
+    </aside>
+  </main>
+
+  <script src="/app.js" defer></script>
+</body>
+</html>
