@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>数据快照比较器</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <h1>数据快照比较器</h1>
+      <div class="status" id="statusLine" role="status" aria-live="polite"></div>
+    </header>
+
+    <main class="layout">
+      <section class="panel" aria-labelledby="workingTitle">
+        <h2 id="workingTitle">当前工作数据</h2>
+        <div class="toolbar">
+          <button id="addRowBtn" type="button">新增记录</button>
+          <button id="loadDemoBtn" type="button">载入示例数据</button>
+          <button id="saveSnapshotBtn" type="button" class="primary">保存为快照</button>
+        </div>
+        <div id="gridHost"></div>
+      </section>
+
+      <section class="panel" aria-labelledby="snapshotTitle">
+        <h2 id="snapshotTitle">本地快照</h2>
+        <ul id="snapshotList" class="snapshot-list"></ul>
+      </section>
+
+      <section class="panel compare-panel" id="comparePanel" aria-labelledby="compareTitle" hidden>
+        <div class="compare-head">
+          <h2 id="compareTitle">快照比较</h2>
+          <button id="closeCompareBtn" type="button">关闭比较</button>
+        </div>
+
+        <div class="compare-controls">
+          <label>
+            基准快照
+            <select id="baseSelect"></select>
+          </label>
+          <label>
+            对照对象
+            <select id="headSelect"></select>
+          </label>
+        </div>
+
+        <div id="compareSummary" class="summary" aria-live="polite"></div>
+        <div id="diffHost"></div>
+      </section>
+    </main>
+
+    <div id="modalHost"></div>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>
