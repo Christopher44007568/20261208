@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>多层文档大纲重排器</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 0; background: #f6f7f9; color: #222; }
+  header { background: #2d3748; color: #fff; padding: 10px 16px; display: flex; gap: 12px; align-items: center; }
+  header h1 { font-size: 16px; margin: 0; flex: 1; }
+  header .ver { font-size: 12px; opacity: .8; }
+  button { cursor: pointer; border: 1px solid #cbd2d9; background: #fff; border-radius: 4px; padding: 3px 10px; }
+  button.primary { background: #3182ce; border-color: #3182ce; color: #fff; }
+  main { display: flex; gap: 16px; padding: 16px; align-items: flex-start; }
+  #tree { flex: 1; min-width: 340px; }
+  .file { background: #fff; border: 1px solid #e2e8f0; border-radius: 6px; margin-bottom: 12px; }
+  .file > h2 { font-size: 14px; margin: 0; padding: 8px 12px; background: #edf2f7; border-radius: 6px 6px 0 0; }
+  .node { padding: 4px 8px; margin: 2px 6px; border-radius: 4px; display: flex; gap: 6px; align-items: center; }
+  .node:hover { background: #ebf4ff; }
+  .node.dragover { outline: 2px dashed #3182ce; }
+  .node .toggle { width: 18px; text-align: center; cursor: pointer; color: #718096; user-select: none; }
+  .node .title { flex: 1; }
+  .node .lvl { font-size: 11px; color: #a0aec0; }
+  .node .ops button { font-size: 11px; padding: 1px 6px; }
+  .children { margin-left: 18px; border-left: 1px dotted #cbd2d9; }
+  #side { width: 380px; }
+  .panel { background: #fff; border: 1px solid #e2e8f0; border-radius: 6px; padding: 10px 12px; margin-bottom: 12px; }
+  .panel h3 { margin: 0 0 8px; font-size: 13px; }
+  .link-item { font-size: 12px; padding: 4px 0; border-top: 1px solid #edf2f7; }
+  .link-item .old { color: #c53030; text-decoration: line-through; }
+  .link-item .new { color: #2f855a; }
+  .link-item .collapsed-tag { background: #fefcbf; color: #744210; border-radius: 3px; padding: 0 4px; font-size: 10px; }
+  #conflict { border-color: #dd6b20; }
+  #conflict h3 { color: #c05621; }
+  .evidence { font-size: 12px; background: #fffaf0; border: 1px solid #f6e05e; border-radius: 4px; padding: 6px 8px; margin: 6px 0; }
+  .muted { color: #718096; font-size: 12px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>多层文档大纲重排器</h1>
+  <span class="ver" id="ver">v-</span>
+  <button id="undoBtn">撤销</button>
+</header>
+<main>
+  <div id="tree"></div>
+  <div id="side">
+    <div class="panel" id="conflict" hidden>
+      <h3>入口冲突：双方证据已保留</h3>
+      <div id="conflictBody"></div>
+    </div>
+    <div class="panel" id="preview" hidden>
+      <h3>将改变的内部链接（含折叠章节）</h3>
+      <div id="previewBody"></div>
+      <p>
+        <button class="primary" id="applyBtn">确认应用</button>
+        <button id="cancelBtn">取消</button>
+      </p>
+    </div>
+    <div class="panel">
+      <h3>说明</h3>
+      <p class="muted">拖动章节到目标章节上成为其子级；用 ← → 按钮升降层级。拖动后先预览受影响的内部链接，确认后才提交。页面从后台返回时自动检测版本冲突。</p>
+    </div>
+  </div>
+</main>
+<script>
+const S = {
+  version: 0,          // last known server version
+  files: [],
+  collapsed: new Set(),// collapsed chapter ids (UI-only; server still counts them)
+  pending: null,       // {op, baseVersion, affected} local unapplied move
+};
+
+const $ = (id) => document.getElementById(id);
+
+async function api(path, body) {
+  const opt = body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {};
+  const r = await fetch(path, opt);
+  const data = await r.json();
+  if (!r.ok) throw new Error(data.error || r.statusText);
+  return data;
+}
+
+async function refresh() {
+  const st = await api('/api/state');
+  S.version = st.version;
+  S.files = st.files;
+  render();
+}
+
+function render() {
+  $('ver').textContent = 'v' + S.version;
+  const tree = $('tree');
+  tree.innerHTML = '';
+  for (const f of S.files) {
+    const box = document.createElement('div');
+    box.className = 'file';
+    const h = document.createElement('h2');
+    h.textContent = f.name;
+    h.dataset.fileId = f.id;
+    h.addEventListener('dragover', (e) => e.preventDefault());
+    h.addEventListener('drop', (e) => { e.preventDefault(); onDrop(e, f.id, ''); });
+    box.appendChild(h);
+    for (const n of f.root) box.appendChild(renderNode(f, n));
+    tree.appendChild(box);
+  }
+}
+
+function renderNode(file, node) {
+  const wrap = document.createElement('div');
+  const row = document.createElement('div');
+  row.className = 'node';
+  row.draggable = true;
+  row.dataset.nodeId = node.id;
+  row.dataset.fileId = file.id;
+
+  const toggle = document.createElement('span');
+  toggle.className = 'toggle';
+  const hasKids = node.children && node.children.length > 0;
+  toggle.textContent = hasKids ? (S.collapsed.has(node.id) ? '▸' : '▾') : '·';
+  toggle.onclick = () => {
+    S.collapsed.has(node.id) ? S.collapsed.delete(node.id) : S.collapsed.add(node.id);
+    render();
+  };
+  row.appendChild(toggle);
+
+  const title = document.createElement('span');
+  title.className = 'title';
+  title.textContent = node.title;
+  row.appendChild(title);
+
+  const lvl = document.createElement('span');
+  lvl.className = 'lvl';
+  lvl.textContent = 'H' + node.level;
+  row.appendChild(lvl);
+
+  const ops = document.createElement('span');
+  ops.className = 'ops';
+  for (const [label, delta] of [['←', -1], ['→', 1]]) {
+    const b = document.createElement('button');
+    b.textContent = label;
+    b.title = delta < 0 ? '提升层级' : '降低层级';
+    b.onclick = () => startPreview({ nodeId: node.id, newFileId: file.id, newParentId: parentOf(file, node.id) || '', index: indexOf(file, node.id), levelDelta: delta });
+    ops.appendChild(b);
+  }
+  row.appendChild(ops);
+
+  row.addEventListener('dragstart', (e) => e.dataTransfer.setData('text/plain', node.id));
+  row.addEventListener('dragover', (e) => { e.preventDefault(); row.classList.add('dragover'); });
+  row.addEventListener('dragleave', () => row.classList.remove('dragover'));
+  row.addEventListener('drop', (e) => { e.preventDefault(); row.classList.remove('dragover'); onDrop(e, file.id, node.id); });
+  wrap.appendChild(row);
+
+  if (hasKids && !S.collapsed.has(node.id)) {
+    const kids = document.createElement('div');
+    kids.className = 'children';
+    for (const c of node.children) kids.appendChild(renderNode(file, c));
+    wrap.appendChild(kids);
+  }
+  return wrap;
+}
+
+function parentOf(file, id, list, parent) {
+  list = list || file.root;
+  for (const n of list) {
+    if (n.id === id) return parent || '';
+    const r = parentOf(file, id, n.children || [], n.id);
+    if (r !== null) return r;
+  }
+  return null;
+}
+
+function indexOf(file, id) {
+  const p = parentOf(file, id);
+  const list = p ? findNode(file, p).children : file.root;
+  return list.findIndex((n) => n.id === id);
+}
+
+function findNode(file, id, list) {
+  for (const n of (list || file.root)) {
+    if (n.id === id) return n;
+    const r = findNode(file, id, n.children || []);
+    if (r) return r;
+  }
+  return null;
+}
+function onDrop(e, fileId, parentId) {
+  const nodeId = e.dataTransfer.getData('text/plain');
+  if (!nodeId || nodeId === parentId) return;
+  const file = S.files.find((f) => f.id === fileId);
+  const index = parentId ? (findNode(file, parentId).children || []).length : file.root.length;
+  startPreview({ nodeId, newFileId: fileId, newParentId: parentId, index, levelDelta: 0 });
+}
+
+async function startPreview(op) {
+  try {
+    const r = await api('/api/preview', { op, collapsed: [...S.collapsed] });
+    S.pending = { op, baseVersion: r.version, affected: r.affected || [] };
+    renderPreview();
+  } catch (err) {
+    alert('预览失败：' + err.message);
+  }
+}
+
+function renderPreview() {
+  const p = S.pending;
+  const box = $('preview');
+  const body = $('previewBody');
+  box.hidden = !p;
+  if (!p) return;
+  body.innerHTML = '';
+  if (p.affected.length === 0) {
+    body.innerHTML = '<p class="muted">没有内部链接会改变。</p>';
+  }
+  for (const a of p.affected) {
+    const div = document.createElement('div');
+    div.className = 'link-item';
+    div.innerHTML =
+      (a.inCollapsed ? '<span class="collapsed-tag">折叠章节内</span> ' : '') +
+      '<b>' + esc(a.fileName) + ' / ' + esc(a.nodeTitle) + '</b><br>' +
+      '[' + esc(a.text) + '] <span class="old">' + esc(a.oldTarget) + '</span> → ' +
+      '<span class="new">' + esc(a.newTarget) + '</span>';
+    body.appendChild(div);
+  }
+}
+
+function esc(s) {
+  return String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+}
+
+$('applyBtn').onclick = async () => {
+  if (!S.pending) return;
+  try {
+    const r = await api('/api/apply', { op: S.pending.op, collapsed: [...S.collapsed] });
+    S.pending = null;
+    renderPreview();
+    S.version = r.state.version;
+    S.files = r.state.files;
+    render();
+  } catch (err) {
+    alert('应用失败（结构未半移动，已回滚）：' + err.message);
+  }
+};
+
+$('cancelBtn').onclick = () => { S.pending = null; renderPreview(); };
+
+$('undoBtn').onclick = async () => {
+  try {
+    const r = await api('/api/undo', {});
+    S.version = r.state.version;
+    S.files = r.state.files;
+    render();
+  } catch (err) {
+    alert('撤销失败：' + err.message);
+  }
+};
+// Page returns from background: if the reorder entry moved on the server
+// while we hold a local pending change, keep evidence from both sides.
+document.addEventListener('visibilitychange', async () => {
+  if (document.visibilityState !== 'visible') return;
+  const r = await api('/api/changes?since=' + S.version);
+  if (r.version === S.version) return;
+  if (S.pending) {
+    showConflict(r);
+  } else {
+    await refresh();
+  }
+});
+
+function showConflict(r) {
+  const box = $('conflict');
+  const body = $('conflictBody');
+  box.hidden = false;
+  body.innerHTML = '';
+
+  const local = document.createElement('div');
+  local.className = 'evidence';
+  local.innerHTML = '<b>本地证据（未提交的重排，基于 v' + S.pending.baseVersion + '）</b><br>' +
+    '移动 ' + esc(S.pending.op.nodeId) + ' → ' + esc(S.pending.op.newFileId) +
+    (S.pending.op.newParentId ? ' / ' + esc(S.pending.op.newParentId) : ' / 根') +
+    '，将影响 ' + S.pending.affected.length + ' 条内部链接';
+  body.appendChild(local);
+
+  for (const e of (r.entries || [])) {
+    const div = document.createElement('div');
+    div.className = 'evidence';
+    div.innerHTML = '<b>服务端证据（v' + e.version + '，' + esc(e.kind) + '）</b><br>' +
+      (e.kind === 'move'
+        ? '移动 ' + esc(e.op.nodeId) + ' → ' + esc(e.op.newFileId) +
+          '，重写 ' + (e.affected || []).length + ' 条内部链接'
+        : '撤销操作');
+    body.appendChild(div);
+  }
+
+  const keep = document.createElement('button');
+  keep.textContent = '保留本地待提交，刷新服务端状态';
+  keep.onclick = async () => {
+    // Both evidences stay: pending preview is kept, server state is pulled in.
+    const st = await api('/api/state');
+    S.version = st.version;
+    S.files = st.files;
+    render();
+  };
+  body.appendChild(keep);
+
+  const drop = document.createElement('button');
+  drop.textContent = '放弃本地待提交';
+  drop.onclick = async () => {
+    S.pending = null;
+    renderPreview();
+    box.hidden = true;
+    await refresh();
+  };
+  body.appendChild(drop);
+}
+
+refresh();
+</script>
+</body>
+</html>
