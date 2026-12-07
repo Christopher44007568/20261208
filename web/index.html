@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <title>前端长任务归因器 Demo</title>
+    <style>
+      body { font-family: system-ui, sans-serif; margin: 2rem; max-width: 720px; }
+      button { margin-right: 0.5rem; }
+      pre { background: #f4f4f4; padding: 1rem; overflow: auto; }
+    </style>
+  </head>
+  <body>
+    <h1>前端长任务归因器</h1>
+    <p>
+      <button id="start">开始长任务</button>
+      <button id="pause">暂停采样</button>
+      <button id="resume">恢复采样</button>
+      <button id="switch">切换会话</button>
+      <button id="cancel">取消任务</button>
+      <button id="commit">提交归因</button>
+    </p>
+    <pre id="out">等待操作…</pre>
+    <script type="module">
+      import { LongTaskAttributor } from "./longtask-attributor.js";
+
+      const out = document.getElementById("out");
+      const attributor = new LongTaskAttributor();
+      let taskId = null;
+
+      const show = (value) => {
+        out.textContent = typeof value === "string" ? value : JSON.stringify(value, null, 2);
+      };
+
+      document.getElementById("start").onclick = () => {
+        taskId = attributor.beginTask({
+          interaction: "click",
+          route: location.pathname,
+          component: "DemoPage",
+        });
+        attributor.beginPhase(taskId, "load");
+        setTimeout(() => {
+          attributor.beginPhase(taskId, "render");
+          setTimeout(() => attributor.endTask(taskId), 30);
+        }, 50);
+        show(`任务 ${taskId} 已开始`);
+      };
+      document.getElementById("pause").onclick = () => { attributor.pause(); show("已暂停采样"); };
+      document.getElementById("resume").onclick = () => { attributor.resume(); show("已恢复采样"); };
+      document.getElementById("switch").onclick = () => show(`新会话: ${attributor.switchSession()}`);
+      document.getElementById("cancel").onclick = () => {
+        show(taskId && attributor.cancel(taskId) ? `任务 ${taskId} 已取消并收尾` : "无运行中的任务");
+      };
+      document.getElementById("commit").onclick = async () => {
+        const receipt = await attributor.commit();
+        show({ receipt, view: taskId ? attributor.taskView(taskId) : null });
+      };
+    </script>
+  </body>
+</html>
