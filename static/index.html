@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data URI 策略检查器</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Data URI 策略检查器</h1>
+  <p class="sub">解析图片 / 字体 / 文档引用，校验 MIME、大小与编码方式。预览仅在隔离沙箱中进行。</p>
+</header>
+
+<main>
+  <section class="panel">
+    <h2>1. 输入待检查内容</h2>
+    <textarea id="source" rows="8" spellcheck="false"
+      placeholder="粘贴 HTML / CSS 片段，或直接粘贴 data: URI（每行一条）"></textarea>
+    <div class="row">
+      <button id="btn-sample" type="button">载入示例</button>
+      <button id="btn-scan" type="button" class="primary">解析并检查</button>
+      <span id="scan-status" class="status"></span>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>2. 检查结果</h2>
+    <div class="row filters" id="filters">
+      <button data-filter="all" class="active">全部</button>
+      <button data-filter="ok">通过</button>
+      <button data-filter="oversize">超限</button>
+      <button data-filter="bad_format">格式错误</button>
+      <button data-filter="bad_encoding">编码错误</button>
+      <button data-filter="mime_blocked">MIME 阻止</button>
+    </div>
+    <p class="hint">切换筛选会将当前结果归档，新一轮检查确认后才会替换当前列表。</p>
+    <table id="results">
+      <thead>
+        <tr>
+          <th>#</th><th>类别</th><th>MIME</th><th>编码</th>
+          <th>解码大小</th><th>状态</th><th>操作</th>
+        </tr>
+      </thead>
+      <tbody id="results-body"></tbody>
+    </table>
+  </section>
+
+  <section class="panel">
+    <h2>3. 归档（筛选切换前的历史结果）</h2>
+    <ul id="archive"></ul>
+  </section>
+</main>
+
+<dialog id="preview-dialog">
+  <h3>隔离预览 <span id="preview-meta"></span></h3>
+  <p class="hint">内容在 sandbox iframe 中渲染，禁止脚本与同源访问，不进入主页面。</p>
+  <iframe id="preview-frame" sandbox="" referrerpolicy="no-referrer"></iframe>
+  <form method="dialog"><button>关闭</button></form>
+</dialog>
+
+<dialog id="rewrite-dialog">
+  <h3>改写违规项</h3>
+  <p id="rewrite-reason" class="warn"></p>
+  <textarea id="rewrite-input" rows="5" spellcheck="false"></textarea>
+  <div class="row">
+    <button id="btn-recheck" type="button" class="primary">仅重验该资源</button>
+    <button id="btn-block" type="button">按策略阻止（移除）</button>
+    <form method="dialog"><button>取消</button></form>
+  </div>
+</dialog>
+
+<script src="app.js"></script>
+</body>
+</html>
