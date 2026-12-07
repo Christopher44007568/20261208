@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>层级块编辑工作台</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header>
+      <h1>层级块编辑工作台</h1>
+      <div class="toolbar">
+        <input id="filter-input" type="search" placeholder="过滤根块文本…" />
+        <select id="filter-type">
+          <option value="">全部类型</option>
+          <option value="text">text</option>
+          <option value="heading">heading</option>
+          <option value="todo">todo</option>
+          <option value="bullet">bullet</option>
+          <option value="quote">quote</option>
+          <option value="code">code</option>
+        </select>
+        <button id="clear-filter">清除过滤</button>
+        <select id="convert-type">
+          <option value="quote">转为 quote</option>
+          <option value="todo">转为 todo</option>
+          <option value="heading">转为 heading</option>
+          <option value="bullet">转为 bullet</option>
+          <option value="code">转为 code</option>
+          <option value="text">转为 text</option>
+        </select>
+        <button id="convert-selected">批量转换</button>
+        <button id="undo-btn" disabled>撤销</button>
+        <button id="redo-btn" disabled>重做</button>
+      </div>
+    </header>
+
+    <div id="status-banner" hidden></div>
+
+    <main>
+      <section class="panel">
+        <h2>块树（拖动手柄移动；折叠按钮收起子块）</h2>
+        <div id="block-tree"></div>
+        <p class="ime-note" id="ime-note" hidden>输入法组合进行中：已临时阻止拖拽，避免产生重复内容。</p>
+        <p class="muted">提示：拖到块的上/下边缘为同级 before/after，拖到块中部为嵌套 inside。</p>
+      </section>
+
+      <aside class="panel">
+        <h2>待处理区</h2>
+        <p class="muted">删除父块前，其子块会先移入此处，可恢复或彻底清除。</p>
+        <div id="pending-list"></div>
+        <h2 style="margin-top:18px">引用关系</h2>
+        <div id="ref-list"></div>
+      </aside>
+    </main>
+
+    <script type="module" src="js/app.js"></script>
+  </body>
+</html>
