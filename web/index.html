@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>约束流程图编辑器</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <h1>约束流程图编辑器</h1>
+    <div class="toolbar">
+      <button id="btn-add-node" type="button">新增节点</button>
+      <select id="edge-kind" title="连线类型">
+        <option value="sequence">顺序连线</option>
+        <option value="mutex">互斥连线</option>
+        <option value="fallback">回退连线</option>
+      </select>
+      <button id="btn-batch-add-edge" type="button" title="在批量面板中逐条加入连线，一次事务提交">批量加连线…</button>
+      <button id="btn-undo" type="button">撤销 (单事务)</button>
+      <button id="btn-run" type="button">示例运行</button>
+      <button id="btn-refresh" type="button">刷新</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="canvas-wrap">
+      <div id="hint" class="hint">
+        提示：点击两个节点即可按所选类型创建连线（即时校验）；拖动节点调整布局；点击节点上的 ▸ 折叠容器。
+      </div>
+      <svg id="canvas" xmlns="http://www.w3.org/2000/svg"></svg>
+    </section>
+
+    <aside class="side">
+      <section class="panel">
+        <h2>校验结果 <span id="diag-count" class="badge"></span></h2>
+        <ul id="diagnostics" class="diagnostics"></ul>
+      </section>
+
+      <section class="panel">
+        <h2>规则版本</h2>
+        <div id="rules"></div>
+        <p class="muted">示例运行只高亮当前规则版本匹配的连线；旧版本连线标记为“stale”。</p>
+      </section>
+
+      <section class="panel">
+        <h2>批量事务</h2>
+        <table class="batch-table">
+          <thead><tr><th>类型</th><th>From</th><th>To</th><th></th></tr></thead>
+          <tbody id="batch-rows"></tbody>
+        </table>
+        <div class="row-actions">
+          <button id="btn-batch-pick" type="button">用画布点选加入</button>
+          <button id="btn-batch-submit" type="button" class="primary">提交为单事务</button>
+          <button id="btn-batch-clear" type="button">清空</button>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>事务差异 (可回溯)</h2>
+        <div id="diffs" class="diffs muted">尚无事务。</div>
+      </section>
+
+      <section class="panel">
+        <h2>调用记录 (按调用先后)</h2>
+        <div class="row-actions">
+          <button id="btn-load-records" type="button">加载记录</button>
+        </div>
+        <ol id="records" class="records"></ol>
+      </section>
+    </aside>
+  </main>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="api.js"></script>
+  <script src="render.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
