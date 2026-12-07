@@ -1,0 +1,8 @@
+{
+  "name": "audio-transition-orchestrator-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test 'internal/server/web/js/*.test.js'"
+  }
+}

@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>音频参数过渡编排器 · 本地联调</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <h1>音频参数过渡编排器</h1>
+    <div class="mode-badge" id="mode-badge">未初始化</div>
+  </header>
+
+  <main class="layout">
+    <section class="card">
+      <h2>本地联调</h2>
+      <div class="row">
+        <label>请求版本
+          <select id="version-select">
+            <option value="v1">v1</option>
+            <option value="v2">v2</option>
+            <option value="v9">v9（触发版本错误）</option>
+          </select>
+        </label>
+        <label>处理模块场景
+          <select id="scenario-select">
+            <option value="ok">正常加载</option>
+            <option value="fail_init">模拟初始化失败</option>
+            <option value="fail_manifest">模拟清单缺失</option>
+          </select>
+        </label>
+        <button id="connect-btn" type="button">连接并构建链路</button>
+      </div>
+      <p class="hint" id="config-hint">尚未加载版本化过渡数据。</p>
+    </section>
+
+    <section class="card">
+      <h2>播放与音源</h2>
+      <div class="row">
+        <button id="play-btn" type="button" disabled>播放</button>
+        <button id="pause-btn" type="button" disabled>暂停</button>
+        <button id="resume-btn" type="button" disabled>恢复</button>
+      </div>
+      <div class="row" id="source-row"></div>
+      <p class="hint" id="source-hint">未选择音源。</p>
+    </section>
+
+    <section class="card">
+      <h2>参数过渡（快速拖动只收敛到最后一次值）</h2>
+      <div id="param-sliders"></div>
+    </section>
+
+    <section class="card">
+      <h2>过渡暂存区（条目记录所属对象）</h2>
+      <table>
+        <thead>
+          <tr><th>参数</th><th>目标值</th><th>所属对象</th><th>轮次</th><th>状态</th></tr>
+        </thead>
+        <tbody id="staging-body">
+          <tr class="empty"><td colspan="5">暂存区为空</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>事件日志</h2>
+      <ul class="log" id="event-log"></ul>
+    </section>
+  </main>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>
