@@ -1,0 +1,12 @@
+{
+  "name": "chronolab-multilingual-reltime",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Multilingual relative-time editor backed by a deterministic Go engine.",
+  "scripts": {
+    "start": "go run .",
+    "dev": "go run .",
+    "test": "go test ./...",
+    "simulate": "go run ./cmd/reltime-sim -out artifacts/sim-output.json"
+  }
+}
