@@ -1,0 +1,40 @@
+{
+  "schema": "exportguard-manifest/1",
+  "engineVersion": "1.0.0",
+  "generatedAt": "2026-12-07T22:09:28.663Z",
+  "hashDegraded": false,
+  "entries": [
+    {
+      "path": "about.html",
+      "size": 236,
+      "hash": {
+        "algorithm": "sha256",
+        "value": "7179a8ba1c62ea0e52eb006b7c6b504961977a3ae824e90747dfc5cbeba2f7aa"
+      }
+    },
+    {
+      "path": "assets/logo.png",
+      "size": 70,
+      "hash": {
+        "algorithm": "sha256",
+        "value": "a4dd28db6e6d3fc0d43cdbef1e8ef161b353ce67d27e81d400f796bc77045ae6"
+      }
+    },
+    {
+      "path": "assets/styles.css",
+      "size": 67,
+      "hash": {
+        "algorithm": "sha256",
+        "value": "e36c02a29c7b47b6336fbcad7fc55d37cfab63ba9601f50a9c71918ea7b0e3d6"
+      }
+    },
+    {
+      "path": "index.html",
+      "size": 335,
+      "hash": {
+        "algorithm": "sha256",
+        "value": "c7ca2f91d41a2f6afe0a7ba31dbcab7b6300d57e5e7514aae0cb5bb5713ba263"
+      }
+    }
+  ]
+}

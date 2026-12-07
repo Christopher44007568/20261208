@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Sample offline export</title>
+  <link rel="stylesheet" href="/assets/styles.css">
+  <script src="/assets/app.js"></script>
+  <script>
+    console.log(eval('2 + 2'));
+  </script>
+</head>
+<body>
+  <h1>Sample export with deliberate policy violations</h1>
+  <img src="/assets/logo.png" alt="logo">
+  <img src="assets/missing.png" alt="missing asset">
+  <img src="https://cdn.example.com/tracker.gif" alt="remote">
+  <a href="/about.html">About (root absolute)</a>
+  <a href="javascript:void(0)">Script link</a>
+  <a href="https://example.com/docs">External docs</a>
+  <button onclick="alert('hi')" type="button">Say hi</button>
+</body>
+</html>

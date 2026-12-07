@@ -1,0 +1,63 @@
+{
+  "schema": "offline-export-policy/0.9",
+  "version": "0.9.3",
+  "generatedAt": "2026-11-20T08:30:00.000Z",
+  "source": "legacy-desktop-app v0.9.3",
+  "items": [
+    {
+      "category": "resources",
+      "branch": "missing_file",
+      "file": "index.html",
+      "severity": "error",
+      "message": "referenced file assets/missing.png not found",
+      "fixable": false
+    },
+    {
+      "category": "resources",
+      "branch": "absolute_path",
+      "file": "index.html",
+      "severity": "error",
+      "message": "root-absolute /assets/styles.css",
+      "fixable": true
+    },
+    {
+      "category": "links",
+      "branch": "javascript_href",
+      "file": "index.html",
+      "severity": "error",
+      "message": "javascript: anchor",
+      "fixable": false
+    },
+    {
+      "category": "scripts",
+      "branch": "inline_event",
+      "file": "index.html",
+      "severity": "error",
+      "message": "onclick attribute present",
+      "fixable": true
+    },
+    {
+      "category": "scripts",
+      "branch": "eval_usage",
+      "file": "assets/app.js",
+      "severity": "warn",
+      "message": "eval call detected",
+      "fixable": false
+    },
+    {
+      "category": "manifest",
+      "branch": "no_manifest",
+      "file": "export-manifest.json",
+      "severity": "fatal",
+      "message": "manifest absent",
+      "fixable": true
+    },
+    {
+      "category": "resources",
+      "branch": "mystery_branch_from_future",
+      "file": "future.html",
+      "severity": "error",
+      "message": "forward-compatible unknown branch"
+    }
+  ]
+}

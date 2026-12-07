@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>离线导出策略校验台</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1>离线导出策略校验台</h1>
+    <p class="subtitle">资源路径 · 链接目标 · 脚本残留 · 下载清单 — 导出前强制校验</p>
+  </header>
+
+  <main class="layout">
+    <section class="panel" id="load-panel">
+      <h2>1. 加载导出目录</h2>
+      <div class="button-row">
+        <button id="btn-pick-dir" type="button">选择目录</button>
+        <button id="btn-sample" type="button">载入问题样例</button>
+        <button id="btn-clean" type="button">载入干净样例</button>
+      </div>
+      <label class="fallback-label">
+        浏览器不支持目录选择时使用文件夹输入（安全降级）
+        <input id="folder-input" type="file" webkitdirectory multiple hidden>
+      </label>
+      <button id="btn-folder-input" type="button" class="secondary">
+        从文件夹输入加载
+      </button>
+      <div id="load-status" class="status-line" aria-live="polite"></div>
+    </section>
+
+    <section class="panel" id="capability-panel">
+      <h2>2. 浏览器能力与安全降级</h2>
+      <div id="capability-cards" class="capability-grid"></div>
+    </section>
+
+    <section class="panel" id="validate-panel">
+      <h2>3. 运行策略校验</h2>
+      <div class="button-row">
+        <button id="btn-validate" type="button" disabled>全量校验</button>
+        <button id="btn-revalidate" type="button" disabled>
+          修复后增量重验
+        </button>
+      </div>
+      <div id="report-summary" class="summary-grid"></div>
+      <div id="report-status" class="status-line" aria-live="polite"></div>
+    </section>
+
+    <section class="panel wide" id="findings-panel">
+      <h2>4. 发现项与修复</h2>
+      <div id="findings-groups"></div>
+      <div class="button-row">
+        <button id="btn-fix" type="button" disabled>自动修复可修复项</button>
+        <button id="btn-cancel-fix" type="button" class="danger" disabled>
+          取消修正（不生成导出包）
+        </button>
+      </div>
+      <div id="fix-status" class="status-line" aria-live="polite"></div>
+    </section>
+
+    <section class="panel wide" id="provenance-panel">
+      <h2>5. 来源、版本与失败分支</h2>
+      <pre id="provenance-view" class="json-view">尚未生成报告。</pre>
+      <div class="button-row">
+        <button id="btn-import-legacy" type="button">导入旧版策略结果</button>
+        <button id="btn-replay" type="button" disabled>重放当前报告</button>
+        <input id="legacy-file" type="file" accept=".json,application/json" hidden>
+      </div>
+    </section>
+
+    <section class="panel wide" id="export-panel">
+      <h2>6. 导出（清单闸门通过后才允许）</h2>
+      <div class="button-row">
+        <button id="btn-export-zip" type="button" disabled>下载 ZIP 导出包</button>
+        <button id="btn-export-dir" type="button" disabled>写入已验证目录</button>
+      </div>
+      <div id="export-status" class="status-line" aria-live="polite"></div>
+    </section>
+
+    <section class="panel wide" id="mock-panel">
+      <h2>7. 本地 Mock API 测试（Go 服务 · 失败重试 · 并发隔离）</h2>
+      <div class="mock-grid">
+        <label>Mock 地址
+          <input id="mock-base-url" type="text" value="http://127.0.0.1:8787">
+        </label>
+        <label>资源 Key
+          <input id="mock-key" type="text" value="demo-resource">
+        </label>
+        <label>失败次数
+          <input id="mock-fail-times" type="number" value="2" min="0" max="10">
+        </label>
+        <label>失败状态码
+          <input id="mock-status" type="number" value="503" min="400" max="599">
+        </label>
+        <label>并发会话数
+          <input id="mock-sessions" type="number" value="4" min="1" max="16">
+        </label>
+      </div>
+      <div class="button-row">
+        <button id="btn-mock-run" type="button">注册场景并并发下载</button>
+      </div>
+      <pre id="mock-output" class="json-view">等待运行。</pre>
+    </section>
+  </main>
+
+  <script type="module" src="js/ui/app.js"></script>
+</body>
+</html>

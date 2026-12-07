@@ -1,0 +1,11 @@
+{
+  "name": "exportguard",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Offline HTML export pre-export policy validation console",
+  "scripts": {
+    "test": "node --test web/test/",
+    "e2e": "node scripts/e2e-mock-retry.mjs"
+  }
+}
