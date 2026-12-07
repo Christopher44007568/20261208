@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>交互式路线约束器</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <h1>交互式路线约束器</h1>
+    <div class="status">
+      <span>图版本 <b id="versionTag">-</b></span>
+      <span>语义哈希 <code id="hashTag">-</code></span>
+      <span id="cacheTag" class="cache-idle">缓存：-</span>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="panel graph-panel">
+      <div class="panel-head">
+        <h2>约束路网</h2>
+        <div class="legend">
+          <span><i class="dot normal"></i>开放</span>
+          <span><i class="dot closed"></i>关闭</span>
+          <span><i class="dot folded"></i>折叠</span>
+          <span><i class="dot restricted"></i>访问限制</span>
+        </div>
+      </div>
+      <svg id="graphSvg" viewBox="0 0 960 540" role="img" aria-label="约束路网图"></svg>
+      <p class="hint">单击节点：关闭 / 恢复；双击节点：折叠 / 展开（仅视图，不改变路径语义）。</p>
+    </section>
+
+    <aside class="panel side-panel">
+      <h2>约束与搜索</h2>
+      <label>对象 ID（草稿隔离）
+        <input id="objectId" value="obj-1" />
+      </label>
+      <div class="grid2">
+        <label>起点
+          <select id="origin"></select>
+        </label>
+        <label>终点
+          <select id="destination"></select>
+        </label>
+      </div>
+      <div class="grid2">
+        <label>出发时刻
+          <input id="minute" type="time" value="10:00" />
+        </label>
+        <label>访问角色
+          <select id="role">
+            <option value="guest">guest（普通）</option>
+            <option value="vip">vip（受限区）</option>
+          </select>
+        </label>
+      </div>
+      <label>候选数量 K
+        <input id="k" type="number" min="1" max="5" value="3" />
+      </label>
+      <div class="btn-row">
+        <button id="searchBtn" class="primary">搜索候选路线</button>
+        <button id="diagnoseBtn">失败分支诊断</button>
+      </div>
+      <div class="btn-row">
+        <button id="saveDraftBtn">保存草稿</button>
+        <button id="restoreDraftBtn">恢复本草稿</button>
+      </div>
+      <div id="message" class="message" role="status"></div>
+
+      <h3>失败分支候选</h3>
+      <div id="failureList" class="failure-list">
+        <p class="muted">尚未诊断。诊断后可对每条失败分支重复验证。</p>
+      </div>
+    </aside>
+  </main>
+
+  <section class="panel compare-panel">
+    <h2>候选路线对比（共同起终点）</h2>
+    <div id="compareWrap" class="compare-wrap">
+      <p class="muted">执行搜索后，候选路线在此并排比较。</p>
+    </div>
+  </section>
+
+  <script src="app.js"></script>
+</body>
+</html>
