@@ -1,0 +1,10 @@
+# Build artifacts
+/typoadapter
+*.out
+
+# Node dependencies (only used for the frontend test runner)
+web/node_modules/
+
+# Editor/OS noise
+.DS_Store
+*.swp

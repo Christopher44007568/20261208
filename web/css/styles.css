@@ -1,0 +1,263 @@
+:root {
+	color-scheme: light;
+	--surface: #ffffff;
+	--surface-alt: #f5f6f8;
+	--border: #d8dce2;
+	--text: #1f2430;
+	--muted: #5f6b7a;
+	--primary: #2456d6;
+	--primary-soft: #e3ebfd;
+	--danger: #b42318;
+	--danger-soft: #fdeceb;
+	--ok: #067647;
+	--ok-soft: #e7f6ee;
+	--stage-width: 720px;
+	--stage-height: 560px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+	margin: 0;
+	font-family: system-ui, -apple-system, "Segoe UI", "PingFang SC", sans-serif;
+	background: var(--surface-alt);
+	color: var(--text);
+	line-height: 1.5;
+}
+
+.app-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+	padding: 14px 24px;
+	background: var(--surface);
+	border-bottom: 1px solid var(--border);
+	position: sticky;
+	top: 0;
+	z-index: 10;
+}
+
+.app-header h1 { font-size: 18px; margin: 0; }
+
+.health-bar { display: flex; align-items: center; gap: 10px; font-size: 14px; }
+
+.health-dot {
+	width: 10px;
+	height: 10px;
+	border-radius: 50%;
+	background: var(--muted);
+	display: inline-block;
+}
+.health-dot.ok { background: var(--ok); }
+.health-dot.down { background: var(--danger); }
+
+.layout {
+	display: grid;
+	grid-template-columns: 340px minmax(0, 1fr);
+	gap: 20px;
+	padding: 20px 24px;
+	max-width: 1280px;
+	margin: 0 auto;
+	align-items: start;
+}
+
+.panel {
+	background: var(--surface);
+	border: 1px solid var(--border);
+	border-radius: 12px;
+	padding: 18px;
+}
+
+.lang-switch { display: flex; gap: 8px; margin-bottom: 16px; }
+
+.lang-btn {
+	flex: 1;
+	padding: 9px 6px;
+	border: 1px solid var(--border);
+	background: var(--surface-alt);
+	border-radius: 8px;
+	cursor: pointer;
+	font-size: 13px;
+}
+.lang-btn.active {
+	background: var(--primary-soft);
+	border-color: var(--primary);
+	color: var(--primary);
+	font-weight: 600;
+}
+
+.config-form h2, .restore-box h2 { font-size: 15px; margin: 0 0 12px; }
+
+.field { display: block; margin-bottom: 14px; }
+.field span { display: block; font-size: 13px; margin-bottom: 4px; }
+.field code {
+	font-size: 11px;
+	background: var(--surface-alt);
+	padding: 1px 4px;
+	border-radius: 4px;
+	color: var(--muted);
+}
+.field input {
+	width: 100%;
+	padding: 8px 10px;
+	border: 1px solid var(--border);
+	border-radius: 8px;
+	font-size: 14px;
+}
+.field input.invalid { border-color: var(--danger); background: var(--danger-soft); }
+.field em { display: block; font-style: normal; font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+.button-row { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.btn {
+	border: 1px solid var(--border);
+	border-radius: 8px;
+	padding: 8px 12px;
+	cursor: pointer;
+	font-size: 13px;
+	background: var(--surface);
+}
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+.btn-secondary { background: var(--surface); }
+
+.save-status { font-size: 12px; min-height: 18px; margin: 10px 0 0; }
+.save-status.error { color: var(--danger); }
+.save-status.success { color: var(--ok); }
+
+.restore-box { margin-top: 20px; border-top: 1px solid var(--border); padding-top: 16px; }
+.restore-report {
+	margin-top: 12px;
+	max-height: 260px;
+	overflow: auto;
+	font-size: 12px;
+	border: 1px solid var(--border);
+	border-radius: 8px;
+	padding: 10px;
+	background: var(--surface-alt);
+}
+.restore-report table { width: 100%; border-collapse: collapse; }
+.restore-report th, .restore-report td {
+	text-align: left;
+	padding: 4px 6px;
+	border-bottom: 1px solid var(--border);
+	vertical-align: top;
+}
+.pill { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 11px; }
+.pill.applied { background: var(--ok-soft); color: var(--ok); }
+.pill.unapplied { background: var(--danger-soft); color: var(--danger); }
+
+/* Fixed-size stage: the outer box never changes size when the language
+   changes, so switching scripts cannot shift surrounding layout. */
+.preview-stage {
+	position: relative;
+	width: var(--stage-width);
+	max-width: 100%;
+	height: var(--stage-height);
+	border: 1px solid var(--border);
+	border-radius: 10px;
+	overflow: hidden;
+	background:
+		repeating-linear-gradient(90deg, transparent 0 39px, rgba(31, 36, 48, 0.04) 39px 40px),
+		var(--surface);
+}
+
+.script-preview {
+	position: absolute;
+	inset: 0;
+	padding: 16px;
+}
+
+.measure-line {
+	position: absolute;
+	top: 8px;
+	bottom: 8px;
+	width: 0;
+	border-left: 2px dashed var(--primary);
+	pointer-events: none;
+	opacity: 0.75;
+}
+.measure-line span {
+	position: absolute;
+	top: -2px;
+	font-size: 11px;
+	color: var(--primary);
+	white-space: nowrap;
+}
+[dir="rtl"] .measure-line span { right: 4px; }
+[dir="ltr"] .measure-line span { left: 4px; }
+
+.paragraphs {
+	height: 100%;
+	overflow: auto;
+	font-family: var(--typo-font-family);
+	font-size: var(--typo-font-size);
+	line-height: var(--typo-line-height);
+	/* The readable measure is capped; content wraps instead of widening. */
+	max-width: var(--typo-measure);
+}
+.paragraphs p { margin: 0 0 1em; }
+
+.metrics-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+	gap: 10px;
+	margin-top: 14px;
+}
+.metric {
+	border: 1px solid var(--border);
+	border-radius: 8px;
+	padding: 10px;
+	background: var(--surface-alt);
+}
+.metric .metric-label { font-size: 12px; color: var(--muted); }
+.metric .metric-value { font-size: 16px; font-weight: 600; margin-top: 2px; }
+
+.diagnostics { margin-top: 16px; }
+.diagnostics h3 { font-size: 14px; margin: 0 0 8px; }
+.diagnostics-body { display: flex; flex-direction: column; gap: 8px; }
+.diagnostic {
+	border: 1px solid var(--border);
+	border-left: 4px solid var(--primary);
+	border-radius: 8px;
+	padding: 10px 12px;
+	font-size: 13px;
+	background: var(--primary-soft);
+}
+.diagnostic.overflow {
+	border-left-color: var(--danger);
+	background: var(--danger-soft);
+}
+.diagnostic .field-name {
+	font-family: ui-monospace, monospace;
+	font-weight: 700;
+}
+.diagnostic.ok {
+	border-left-color: var(--ok);
+	background: var(--ok-soft);
+}
+
+/* Print uses the same per-script CSS variables and the same measure cap. */
+@media print {
+	.app-header, .control-panel, .diagnostics, .lang-switch { display: none; }
+	.layout { display: block; padding: 0; max-width: none; }
+	.panel { border: 0; padding: 0; }
+	.preview-stage {
+		width: auto;
+		height: auto;
+		border: 0;
+		overflow: visible;
+		background: none;
+	}
+	.script-preview { position: static; padding: 0; }
+	.script-preview[hidden] { display: none; }
+	.paragraphs {
+		max-width: var(--typo-measure);
+		font-size: var(--typo-font-size);
+		line-height: var(--typo-line-height);
+		font-family: var(--typo-font-family);
+		overflow: visible;
+	}
+	.measure-line { display: none; }
+}
