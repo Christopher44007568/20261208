@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0a0f18" />
+    <title>Scroll Direction Lab · RTL 滚动方向调试器</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="page-glow" aria-hidden="true"></div>
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="Scroll Direction Lab 首页">
+        <span class="brand-mark" aria-hidden="true">
+          <span></span><i></i><span></span>
+        </span>
+        <span class="brand-copy">SCROLL<br />DIRECTION</span>
+      </a>
+      <div class="crumbs" aria-label="当前位置">
+        <span>方向实验室</span>
+        <span class="crumb-slash">/</span>
+        <span class="crumb-current">RTL DEBUGGER</span>
+      </div>
+      <div class="api-status" id="apiStatus" data-state="pending">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span class="status-label">GO SIM</span>
+        <span class="status-version" id="apiVersion">连接中</span>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow"><span>01</span> SCROLL AXIS INSPECTOR</p>
+          <h1>把 RTL 的<br /><em>scrollLeft</em> 看清楚。</h1>
+          <p class="hero-lede">
+            同一段内容，同一次位移。并排对照 LTR / RTL 容器的原生坐标、逻辑进度与输入归属。
+            方向切换只改变视觉书写方向，不改变内容源顺序。
+          </p>
+          <div class="hero-actions">
+            <div class="direction-switch" role="group" aria-label="内容方向">
+              <button type="button" class="active" data-content-dir="ltr" aria-pressed="true">
+                LTR 内容
+              </button>
+              <button type="button" data-content-dir="rtl" aria-pressed="false">
+                RTL 内容
+              </button>
+            </div>
+            <button type="button" class="copy-button" id="copyOrderButton">
+              <span class="copy-icon" aria-hidden="true"></span>
+              复制内容顺序
+            </button>
+          </div>
+        </div>
+
+        <aside class="axis-card" aria-labelledby="axisCardTitle">
+          <div class="axis-card-top">
+            <span class="axis-kicker" id="axisCardTitle">DIRECTION RESOLVER</span>
+            <span class="live-tag"><i></i> LIVE</span>
+          </div>
+          <div class="equation">
+            <div class="equation-term">
+              <span>内容方向</span>
+              <b id="formulaContent">LTR</b>
+            </div>
+            <div class="equation-op">×</div>
+            <div class="equation-term">
+              <span>容器模式</span>
+              <b id="formulaContainer">LTR + RTL</b>
+            </div>
+          </div>
+          <div class="equation-result">
+            <span class="result-arrow" aria-hidden="true">↳</span>
+            <div>
+              <span>有效滚动轴</span>
+              <strong id="formulaAxis">正向 / 负向并存</strong>
+            </div>
+          </div>
+          <ul class="resolver-rules">
+            <li><i>01</i><span>内容顺序锁定为 DOM 源顺序</span></li>
+            <li><i>02</i><span>嵌套事件归属最深目标容器</span></li>
+            <li><i>03</i><span>键盘与程序化共享同一逻辑步进</span></li>
+          </ul>
+        </aside>
+      </section>
+
+      <section class="run-console" aria-label="同步动作台">
+        <div class="console-intro">
+          <p class="eyebrow"><span>02</span> SYNC RUNNER</p>
+          <div>
+            <h2>一次动作，双容器采样</h2>
+            <p>快捷触发会同时写入两侧；也可直接在视口内横滑、滚轮或按方向键。</p>
+          </div>
+        </div>
+        <div class="console-actions">
+          <div class="run-sign" role="group" aria-label="运行方向">
+            <button type="button" class="active" data-run-sign="1" aria-pressed="true">前进 +96</button>
+            <button type="button" data-run-sign="-1" aria-pressed="false">后退 −96</button>
+          </div>
+          <div class="scope-run" role="group" aria-label="统一目标作用域">
+            <button type="button" class="active" data-run-scope="outer" aria-pressed="true">外层</button>
+            <button type="button" data-run-scope="inner" aria-pressed="false">内层</button>
+          </div>
+          <div class="action-buttons">
+            <button type="button" data-demo-action="swipe"><span>↔</span>横滑</button>
+            <button type="button" data-demo-action="wheel"><span>◉</span>滚轮</button>
+            <button type="button" data-demo-action="keyboard"><span>⌨</span>键盘</button>
+            <button type="button" data-demo-action="programmatic"><span>&gt;_</span>程序化</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="compare-board" aria-labelledby="boardTitle">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow"><span>03</span> SIDE-BY-SIDE</p>
+            <h2 id="boardTitle">实际位移对照</h2>
+          </div>
+          <div class="board-legend" aria-label="图例">
+            <span><i class="legend-dot outer"></i>外层</span>
+            <span><i class="legend-dot inner"></i>内层</span>
+            <span><i class="legend-line"></i>逻辑进度</span>
+          </div>
+        </div>
+
+        <div class="panel-grid" id="panelGrid"><!-- panels injected below --></div>
+      </section>
+
+      <section class="audit" aria-labelledby="auditTitle">
+        <div class="audit-copy">
+          <p class="eyebrow"><span>04</span> CONTRACT CHECKS</p>
+          <h2 id="auditTitle">四项行为校验</h2>
+          <p>页面状态与 Go 模拟器逐条对齐，筛选不会触碰原始事件。</p>
+        </div>
+        <div class="audit-grid" id="auditGrid"><!-- checks injected below --></div>
+      </section>
+
+      <section class="event-log" aria-labelledby="logTitle">
+        <div class="log-heading">
+          <div>
+            <p class="eyebrow"><span>05</span> IMMUTABLE EVENT STREAM</p>
+            <div class="log-title-line">
+              <h2 id="logTitle">滚动事件记录</h2>
+              <span class="retention-pill">原始数据永久保留</span>
+            </div>
+          </div>
+          <div class="log-summary">
+            <span>显示 <b id="visibleCount">0</b> / 原始 <b id="totalCount">0</b></span>
+            <span class="summary-divider"></span>
+            <span>版本 <b id="logVersion">--</b></span>
+          </div>
+        </div>
+
+        <div class="log-toolbar">
+          <div class="filter-group" role="group" aria-label="按动作筛选">
+            <button type="button" class="filter-chip active" data-action-filter="all">
+              全部 <b data-count="all">0</b>
+            </button>
+            <button type="button" class="filter-chip" data-action-filter="swipe">
+              横滑 <b data-count="swipe">0</b>
+            </button>
+            <button type="button" class="filter-chip" data-action-filter="wheel">
+              滚轮 <b data-count="wheel">0</b>
+            </button>
+            <button type="button" class="filter-chip" data-action-filter="keyboard">
+              键盘 <b data-count="keyboard">0</b>
+            </button>
+            <button type="button" class="filter-chip" data-action-filter="programmatic">
+              程序化 <b data-count="programmatic">0</b>
+            </button>
+          </div>
+          <div class="filter-selects">
+            <label>
+              <span>归属</span>
+              <select id="scopeFilter">
+                <option value="all">全部作用域</option>
+                <option value="outer">外层</option>
+                <option value="inner">内层</option>
+              </select>
+            </label>
+            <label>
+              <span>容器</span>
+              <select id="containerFilter">
+                <option value="all">双容器</option>
+                <option value="ltr">LTR 容器</option>
+                <option value="rtl">RTL 容器</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>时间</th>
+                <th>容器 / 内容</th>
+                <th>动作</th>
+                <th>归属</th>
+                <th>原生 Δ</th>
+                <th>逻辑 Δ</th>
+                <th>Go 模拟</th>
+                <th>版本</th>
+              </tr>
+            </thead>
+            <tbody id="eventRows"></tbody>
+          </table>
+          <div class="empty-state" id="emptyState">
+            <span class="empty-glyph" aria-hidden="true">↔</span>
+            <strong>还没有滚动事件</strong>
+            <p>点击上方动作按钮，或在任一侧视口内横滑、滚轮、按方向键。</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <span>SCROLL DIRECTION LAB / 2026</span>
+      <span>RTL 轴由浏览器原生模型实测，Go 模拟器按请求版本回传。</span>
+      <span class="footer-status" id="footerStatus">等待首个事件</span>
+    </footer>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>
