@@ -1,0 +1,12 @@
+{
+  "name": "refgraph-editor",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "文档引用图编辑器 · 结构化引用图更新器（Go + 原生 SVG 前端）",
+  "scripts": {
+    "test": "node scripts/frontend-test.mjs",
+    "test:frontend": "node scripts/frontend-test.mjs",
+    "smoke": "bash scripts/smoke.sh"
+  }
+}

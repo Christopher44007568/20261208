@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>文档引用图编辑器 · 结构化引用图更新器</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234f46e5'/%3E%3Ccircle cx='10' cy='11' r='3.5' fill='%23a5b4fc'/%3E%3Ccircle cx='23' cy='9' r='3.5' fill='%235eead4'/%3E%3Ccircle cx='16' cy='23' r='3.5' fill='%23fcd34d'/%3E%3Cpath d='M12 12l9-2M10 14l5 7M22 11l-5 9' stroke='white' stroke-width='1.6' fill='none'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 32 32" width="34" height="34" aria-hidden="true">
+        <circle cx="7" cy="9" r="4" fill="#a5b4fc"/>
+        <circle cx="25" cy="7" r="4" fill="#5eead4"/>
+        <circle cx="16" cy="25" r="4" fill="#fcd34d"/>
+        <path d="M10 11 L22 8 M9 12 L15 22 M24 11 L18 22" stroke="#e0e7ff" stroke-width="1.8" fill="none"/>
+      </svg>
+      <div class="brand-text">
+        <h1>文档引用图编辑器</h1>
+        <p>结构化引用图更新器 · 章节 / 术语 / 附件双向引用</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <span class="ver-badge" id="version" data-testid="version">v1</span>
+      <span class="health-chips" id="healthChips" data-testid="health-chips"></span>
+      <button type="button" class="btn ghost light" id="undoBtn" data-testid="undo-btn" disabled>↶ 撤销</button>
+      <button type="button" class="btn ghost light" id="resetBtn" data-testid="reset-btn">重置示例数据</button>
+      <button type="button" class="btn primary" id="addRefBtn" data-testid="add-ref-btn">＋ 新增引用</button>
+    </div>
+  </header>
+
+  <nav class="tabbar">
+    <div class="view-tabs" role="tablist" aria-label="视图切换">
+      <button type="button" class="tab active" data-view="graph" id="viewGraphBtn" data-testid="view-graph" role="tab" aria-selected="true">◆ 图谱视图</button>
+      <button type="button" class="tab" data-view="list" id="viewListBtn" data-testid="view-list" role="tab" aria-selected="false">☰ 列表视图</button>
+    </div>
+    <div class="legend" id="legend"></div>
+  </nav>
+
+  <main class="layout">
+    <section class="main-col">
+      <div class="view view-graph active" id="graphView" data-testid="graph-view">
+        <div class="canvas-card">
+          <svg id="graphSvg" class="graph-svg" role="img" aria-label="文档引用关系图谱"></svg>
+        </div>
+        <p class="canvas-hint">点击节点查看详情与操作；箭头表示引用方向（发起方 → 目标），橙色虚线为循环引用，红色虚线指向悬空目标。</p>
+      </div>
+
+      <div class="view view-list" id="listView" data-testid="list-view" hidden>
+        <div class="card table-card">
+          <div class="card-head"><h2>节点（章节 · 术语 · 附件）</h2><span class="muted" id="nodeCountLine"></span></div>
+          <div class="table-scroll">
+            <table id="nodeTable" data-testid="node-table">
+              <thead>
+                <tr><th>业务编号</th><th>类型</th><th>名称</th><th>所属文档</th><th>入向</th><th>出向</th><th>操作</th></tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card table-card">
+          <div class="card-head"><h2>引用关系（双向可追溯）</h2><span class="muted" id="refCountLine"></span></div>
+          <div class="table-scroll">
+            <table id="refTable" data-testid="ref-table">
+              <thead>
+                <tr><th>引用 ID</th><th>发起方</th><th>方向</th><th>目标</th><th>引用文本</th><th>状态</th><th>原因</th></tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="side-col">
+      <section class="card inspector" id="inspectorPanel" data-testid="inspector">
+        <h2 class="panel-title">节点详情</h2>
+        <div id="inspectorBody"></div>
+      </section>
+      <section class="card consistency-card">
+        <h2 class="panel-title">更新一致性</h2>
+        <p>图谱视图与列表视图共享同一份服务端快照。更新按“校验 → 改写 → 分类 → 提交”推进，任意步骤失败都会回滚，两个视图始终保持上一份完整状态，不会出现半完成。</p>
+      </section>
+    </aside>
+  </main>
+
+  <div class="toast-stack" id="toasts" data-testid="toasts" aria-live="polite"></div>
+
+  <!-- 重命名结果 -->
+  <div class="modal-overlay" id="renameResultModal" data-testid="rename-result-modal" hidden>
+    <div class="modal modal-wide" role="dialog" aria-modal="true" aria-labelledby="renameResultTitle">
+      <div class="modal-head">
+        <h3 id="renameResultTitle">重命名结果</h3>
+        <button type="button" class="modal-x" data-close="renameResultModal" aria-label="关闭" data-testid="rename-close-x">×</button>
+      </div>
+      <div class="modal-body" id="renameResultBody" data-testid="rename-result-body"></div>
+      <div class="modal-foot">
+        <button type="button" class="btn" data-close="renameResultModal" data-testid="rename-close-btn">关闭</button>
+        <button type="button" class="btn primary" id="renameUndoBtn" data-testid="rename-undo-btn">↶ 撤销重命名（恢复原目标与引用文本）</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 新增引用 -->
+  <div class="modal-overlay" id="addModal" data-testid="add-modal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="addTitle">
+      <div class="modal-head">
+        <h3 id="addTitle">新增引用</h3>
+        <button type="button" class="modal-x" data-close="addModal" aria-label="关闭">×</button>
+      </div>
+      <div class="modal-body">
+        <label class="field">发起方（引用来源）
+          <select id="addSource" data-testid="add-source"></select>
+        </label>
+        <div class="dir-row">
+          <button type="button" class="btn small" id="swapDirBtn" data-testid="swap-dir" title="交换发起方与目标">⇄ 交换方向</button>
+        </div>
+        <label class="field">被引用目标
+          <select id="addTarget" data-testid="add-target"></select>
+        </label>
+        <label class="field">引用文本
+          <input type="text" id="addText" data-testid="add-text" maxlength="80" placeholder="例如：见「登录与认证」章节">
+        </label>
+        <div class="direction-preview" id="dirPreview" data-testid="direction-preview"></div>
+        <p class="form-error" id="addError" data-testid="add-error" hidden></p>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn" data-close="addModal" data-testid="add-cancel">取消</button>
+        <button type="button" class="btn primary" id="addSubmit" data-testid="add-submit">建立引用并显示方向</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 删除前依赖列表 -->
+  <div class="modal-overlay" id="deleteModal" data-testid="delete-modal" hidden>
+    <div class="modal modal-wide" role="dialog" aria-modal="true" aria-labelledby="deleteTitle">
+      <div class="modal-head">
+        <h3 id="deleteTitle">删除目标前的全部依赖</h3>
+        <button type="button" class="modal-x" data-close="deleteModal" aria-label="关闭">×</button>
+      </div>
+      <div class="modal-body">
+        <p id="deleteTargetLine" class="delete-target-line"></p>
+        <p class="dep-summary">共有 <strong id="deleteDepCount" data-testid="delete-dep-count">…</strong> 条入向引用依赖该目标：</p>
+        <ul class="dep-list" id="deleteDeps" data-testid="delete-deps"></ul>
+        <p class="muted delete-note">确认删除后：节点与其出向引用一并移除；仍指向该业务编号的入向引用会保留并标记为“悬空目标”隔离，可通过顶部“撤销”恢复。</p>
+        <p class="form-error" id="deleteError" data-testid="delete-error" hidden></p>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn" data-close="deleteModal" data-testid="delete-cancel">取消</button>
+        <button type="button" class="btn danger" id="deleteConfirm" data-testid="delete-confirm">确认删除</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

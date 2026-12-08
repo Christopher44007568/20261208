@@ -1,0 +1,18 @@
+# Go build artifacts
+/refgraph-editor
+/refgraph-mine
+/server
+*.exe
+
+# Node / frontend tooling
+node_modules/
+
+# Local test outputs
+/test-results/
+/coverage/
+*.out
+
+# OS/editor
+.DS_Store
+.idea/
+.vscode/
