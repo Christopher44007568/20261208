@@ -1,0 +1,9 @@
+{
+  "name": "browser-capability-matrix",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Browser capability matrix (popover, clipboard, orientation, fullscreen, observers) with a local-only Go request proxy.",
+  "scripts": {
+    "test": "node --test tests/capabilities.test.js tests/matrix.test.js"
+  }
+}

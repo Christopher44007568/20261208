@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>浏览器能力矩阵</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <h1>浏览器能力矩阵</h1>
+      <p class="subtitle">
+        检测弹层 / 剪切板 / 方向 / 全屏 / 观察器 API，区分
+        <strong>API 存在</strong>、<strong>权限拒绝</strong>、<strong>安全上下文</strong>，并给出降级路径。
+      </p>
+      <nav class="tabs" role="tablist">
+        <button class="tab active" data-view="matrix" role="tab">能力矩阵</button>
+        <button class="tab" data-view="audit" role="tab">审计记录</button>
+        <button class="tab" data-view="proxy" role="tab">本地代理测试</button>
+      </nav>
+    </header>
+
+    <main>
+      <section id="view-matrix" class="view active">
+        <div class="toolbar">
+          <button id="redetect" class="primary">切换页面 / 重新检测</button>
+          <span id="secure-context" class="pill"></span>
+          <span class="hint">模拟能力只更新对应入口，不改动真实浏览器对象。</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>能力入口</th>
+                <th>状态</th>
+                <th>检测细节</th>
+                <th>降级路径</th>
+                <th>模拟能力</th>
+                <th>来源对象</th>
+              </tr>
+            </thead>
+            <tbody id="matrix-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="view-audit" class="view">
+        <div class="toolbar">
+          <button id="clear-audit">清空审计</button>
+          <span class="hint">卸载后到达的结果只进入这里，不会写回矩阵。</span>
+        </div>
+        <ul id="audit-list" class="audit-list"></ul>
+      </section>
+
+      <section id="view-proxy" class="view">
+        <div class="toolbar">
+          <button id="proxy-single" class="primary">发送单次请求</button>
+          <button id="proxy-concurrent">并发 8 次请求</button>
+          <span class="hint">请求由本地 Go 代理处理，不访问任何外部服务。</span>
+        </div>
+        <pre id="proxy-output" class="proxy-output">尚未发送请求。</pre>
+      </section>
+    </main>
+
+    <script src="js/capabilities.js"></script>
+    <script src="js/audit.js"></script>
+    <script src="js/matrix.js"></script>
+    <script src="js/proxy-client.js"></script>
+    <script src="js/app.js"></script>
+  </body>
+</html>
