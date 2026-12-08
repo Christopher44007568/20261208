@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>布局偏移归因工具 · Layout Shift Attributor</title>
+    <link rel="stylesheet" href="./css/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div>
+        <h1>布局偏移归因工具</h1>
+        <p class="subtitle">区分图片 / 字体 / 异步区块 / 用户交互，高亮真实容器，遮罩不拦截页面点击。</p>
+      </div>
+      <div class="session-badge" id="session-badge">未启动</div>
+    </header>
+
+    <section class="panel controls">
+      <div class="control-group">
+        <span class="control-label">偏移来源</span>
+        <label><input type="checkbox" value="all" checked /> 全部</label>
+        <label><input type="checkbox" value="image" /> 图片</label>
+        <label><input type="checkbox" value="font" /> 字体</label>
+        <label><input type="checkbox" value="async" /> 异步区块</label>
+        <label><input type="checkbox" value="interaction" /> 用户交互</label>
+      </div>
+      <div class="control-group">
+        <span class="control-label">检查目标</span>
+        <select id="target-select">
+          <option value="body">整页 body</option>
+          <option value="stage-image">图片场景容器</option>
+          <option value="stage-font">字体场景容器</option>
+          <option value="stage-async">异步场景容器</option>
+          <option value="stage-interaction">交互场景容器</option>
+        </select>
+      </div>
+      <div class="control-group actions">
+        <button id="btn-rerun" type="button">重跑场景（清除旧会话）</button>
+        <button id="btn-clear" type="button">仅清空记录</button>
+      </div>
+    </section>
+
+    <main class="layout">
+      <div class="stages">
+        <section class="stage" id="stage-image" data-shift-tracked>
+          <h2>图片场景</h2>
+          <p class="hint">图片延迟返回且初始无尺寸，加载完成后推动下方段落。</p>
+          <button type="button" data-scenario="image">加载延迟图片</button>
+          <div class="image-slot" id="image-slot"></div>
+          <p class="movable" data-shift-tracked>被图片挤动的段落：观察归因是否指向图片真实容器。</p>
+        </section>
+
+        <section class="stage" id="stage-font" data-shift-tracked>
+          <h2>字体场景</h2>
+          <p class="hint">先使用回退字体，字体加载完成后文本尺寸变化引发偏移。</p>
+          <button type="button" data-scenario="font">加载延迟字体</button>
+          <p class="font-sample movable" id="font-sample" data-shift-tracked>
+            字体加载会改变这段文字的度量，从而产生布局偏移 Layout Shift 0123456789。
+          </p>
+        </section>
+
+        <section class="stage" id="stage-async" data-shift-tracked>
+          <h2>异步区块场景</h2>
+          <p class="hint">首次请求超时一次，重放后会再次超时；成功后插入异步区块。</p>
+          <button type="button" data-scenario="async">请求异步区块</button>
+          <button type="button" data-scenario="replay">调用 /api/replay 重放</button>
+          <div id="async-slot"></div>
+          <p class="movable" data-shift-tracked>异步卡片插入后，这段内容会被向下推。</p>
+        </section>
+
+        <section class="stage" id="stage-interaction" data-shift-tracked>
+          <h2>用户交互场景</h2>
+          <p class="hint">点击按钮展开/收起详情，交互引发的偏移单独归类。</p>
+          <button type="button" data-scenario="interaction" id="interaction-btn">展开详情</button>
+          <div class="detail" id="interaction-detail" hidden>
+            <p>这是由用户点击触发的内容，属于用户交互来源。</p>
+          </div>
+          <p class="movable" data-shift-tracked>详情展开后，这段文字位置发生变化。</p>
+        </section>
+      </div>
+
+      <aside class="panel side">
+        <h2>偏移记录</h2>
+        <div id="summary" class="summary">暂无记录</div>
+        <ul id="record-list" class="record-list"></ul>
+        <h2>Mock 调用日志</h2>
+        <div class="log-actions">
+          <button id="btn-refresh-logs" type="button">刷新日志</button>
+          <button id="btn-reset-server" type="button">重置 mock server</button>
+        </div>
+        <ul id="call-log" class="call-log"></ul>
+      </aside>
+    </main>
+
+    <script type="module" src="./js/app.js"></script>
+  </body>
+</html>
