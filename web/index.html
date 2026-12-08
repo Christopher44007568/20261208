@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>任务协同台 · 焦点路径调试器</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>任务协同台</h1>
+      <p class="subtitle">焦点路径调试演示：Tab 顺序 / 返回栈 / 弹层限制 / 隐藏控件</p>
+    </div>
+    <nav aria-label="主导航">
+      <a id="nav-tasks" href="#tasks">任务列表</a>
+      <a id="nav-settings" href="#settings">设置</a>
+    </nav>
+    <button id="debug-toggle" class="primary" aria-expanded="false" aria-controls="fpdebug-panel">
+      打开焦点调试器
+    </button>
+  </header>
+
+  <main class="layout">
+    <section class="toolbar" aria-label="任务工具栏">
+      <input id="search" type="search" placeholder="搜索任务" aria-label="搜索任务" />
+      <select id="filter" aria-label="状态筛选">
+        <option>全部状态</option>
+        <option>进行中</option>
+        <option>已完成</option>
+      </select>
+      <button id="btn-new" class="primary">新建任务</button>
+    </section>
+
+    <section id="tasks" class="card" aria-label="任务列表">
+      <h2>任务列表</h2>
+      <ul class="task-list">
+        <li><span>#1001 梳理焦点回归用例</span><button id="row-view-1">查看任务 #1001</button></li>
+        <li id="task-row-1002"><span>#1002 修复弹层焦点陷阱</span><button id="row-view-2">查看任务 #1002</button></li>
+        <li><span>#1003 输出可达性报告</span><button id="row-view-3">查看任务 #1003</button></li>
+      </ul>
+      <div class="row-actions">
+        <button id="btn-add-row" type="button">动态新增任务行</button>
+        <button id="btn-remove-row" type="button">动态删除 #1002</button>
+      </div>
+    </section>
+
+    <section class="card" aria-label="新建任务表单">
+      <h2>任务表单</h2>
+      <label class="field">任务标题
+        <input id="title-input" type="text" placeholder="例如：补齐键盘导航" />
+      </label>
+      <label class="field">优先级
+        <select id="priority">
+          <option>普通</option>
+          <option>高</option>
+          <option>紧急</option>
+        </select>
+      </label>
+      <button id="btn-advanced-toggle" type="button" aria-expanded="false" aria-controls="advanced-panel">
+        展开高级选项
+      </button>
+      <div id="advanced-panel" hidden>
+        <label class="field"><input id="adv-checkbox" type="checkbox" /> 到期提醒</label>
+        <label class="field">截止日期 <input id="adv-date" type="date" /></label>
+        <label class="field">标签 <input id="adv-tags" type="text" placeholder="多个标签用逗号分隔" /></label>
+      </div>
+      <button id="submit-create" disabled>提交创建</button>
+      <p class="hint">填写任务标题后，提交按钮才会启用。</p>
+    </section>
+  </main>
+
+  <div id="dialog-backdrop" class="backdrop" hidden>
+    <div id="new-task-dialog" class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title">
+      <h2 id="dialog-title">新建任务</h2>
+      <label class="field">新任务名称
+        <input id="dlg-name" type="text" />
+      </label>
+      <div class="dialog-actions">
+        <button id="dlg-cancel">取消</button>
+        <button id="dlg-confirm" class="primary">创建</button>
+      </div>
+    </div>
+  </div>
+
+  <aside id="fpdebug-panel" class="fpdebug-panel" hidden aria-label="焦点路径调试面板">
+    <div class="fp-head">
+      <strong>焦点路径调试器</strong>
+      <div class="fp-head-actions">
+        <span id="fp-status" class="status">未连接</span>
+        <button id="fp-close" type="button">关闭并恢复页面</button>
+      </div>
+    </div>
+    <div class="fp-current">
+      <div>
+        <span class="muted">当前节点</span>
+        <strong id="fp-anchor">—</strong>
+      </div>
+      <button id="fp-pin" type="button" aria-pressed="false">固定当前节点</button>
+    </div>
+    <div class="fp-grid">
+      <section>
+        <h3>Tab 顺序</h3>
+        <ol id="fp-taborder" class="fp-list"></ol>
+      </section>
+      <section>
+        <h3>返回栈</h3>
+        <ol id="fp-stack" class="fp-list"></ol>
+      </section>
+      <section>
+        <h3>弹层边界</h3>
+        <div id="fp-overlay"></div>
+      </section>
+      <section>
+        <h3>隐藏 / 不可达控件</h3>
+        <ul id="fp-hidden" class="fp-list"></ul>
+      </section>
+    </div>
+    <section class="fp-records">
+      <h3>独立响应记录与回放</h3>
+      <div class="fp-record-bar">
+        <select id="fp-record-select" aria-label="选择响应记录"></select>
+        <button id="fp-replay" type="button">回放该响应</button>
+        <button id="fp-diff" type="button">与上一条比较</button>
+      </div>
+      <pre id="fp-json" class="fp-json"></pre>
+    </section>
+    <section id="fp-diff-view" class="fp-diff-view" hidden>
+      <h3>差异溯源（每条差异可回到来源）</h3>
+      <div id="fp-diff-meta" class="muted"></div>
+      <ul id="fp-diff-list" class="fp-list"></ul>
+    </section>
+  </aside>
+
+  <script src="app.js"></script>
+  <script src="collect.js"></script>
+  <script src="render.js"></script>
+  <script src="actions.js"></script>
+</body>
+</html>
