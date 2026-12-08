@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="按角色、名称和父子关系对齐的无障碍树差异查看器，支持只读 DOM 定位与历史差异留存。">
+  <title>无障碍树差异查看器 · AX Diff</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="grain" aria-hidden="true"></div>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="无障碍树差异查看器首页">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.2"/><path d="M5.5 8.5c4.3 1.4 8.7 1.4 13 0M12 10.4v4.2M12 14.6l-3.1 4.6M12 14.6l3.1 4.6"/></svg>
+      </span>
+      <span class="brand-copy">
+        <span class="eyebrow">AX / TREE DIFF</span>
+        <span class="brand-title">无障碍树差异查看器</span>
+      </span>
+    </a>
+    <div class="topbar-status">
+      <span class="status-pill"><span class="pulse-dot"></span>检查服务在线</span>
+      <span class="readonly-pill">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+        只读模式 · 不改变焦点
+      </span>
+      <button class="icon-button" id="helpButton" type="button" aria-label="查看使用说明">?</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="hero" aria-labelledby="pageTitle">
+      <div>
+        <nav class="breadcrumb" aria-label="位置">
+          <span>质量工作台</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg>
+          <span>无障碍检查</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg>
+          <span aria-current="page">树差异</span>
+        </nav>
+        <div class="title-line">
+          <h1 id="pageTitle">无障碍树差异</h1>
+          <span class="revision-chip" id="revisionChip">REV 01</span>
+        </div>
+        <p>比较页面修改前后的<strong>角色、名称、状态</strong>与<strong>父子关系</strong>。选择与定位均为只读，不触发页面动作。</p>
+      </div>
+      <div class="sync-card" aria-label="快照同步状态">
+        <div class="sync-orbit" aria-hidden="true"><span></span></div>
+        <div>
+          <span class="sync-label">快照状态</span>
+          <strong id="syncText">已同步</strong>
+          <small id="captureTime">等待载入</small>
+        </div>
+      </div>
+    </section>
+
+    <section class="control-card" aria-label="快照选择">
+      <div class="control-group case-control">
+        <label for="caseSelect">业务编号</label>
+        <div class="select-wrap">
+          <span class="select-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h9M5 17h11"/></svg>
+          </span>
+          <select id="caseSelect" aria-describedby="caseHint"></select>
+          <svg class="select-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>
+        </div>
+        <span class="field-hint" id="caseHint">相同编号始终返回同一条样例数据</span>
+      </div>
+
+      <div class="control-group version-control">
+        <span class="control-label">版本对比</span>
+        <div class="version-flow" aria-label="版本对比">
+          <span class="version-tag" id="fromVersion">v2.17.0</span>
+          <span class="version-arrow" aria-hidden="true"><i></i></span>
+          <span class="version-tag current" id="toVersion">v2.18.0</span>
+        </div>
+        <span class="field-hint" id="routeHint">/orders/SO-20260801</span>
+      </div>
+
+      <div class="control-group search-control">
+        <label for="searchInput">筛选名称或路径</label>
+        <div class="search-wrap">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg>
+          <input id="searchInput" type="search" autocomplete="off" placeholder="例如：收货人、查看物流">
+          <kbd>/</kbd>
+        </div>
+      </div>
+
+      <div class="control-actions">
+        <button class="button ghost" id="resetButton" type="button" title="恢复相同业务编号的初始样例">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 8.5A8 8 0 1 1 4 14M4.5 4v5h5"/></svg>
+          重置样例
+        </button>
+        <button class="button primary" id="reloadButton" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6M20 5v6h-6"/></svg>
+          载入快照
+        </button>
+      </div>
+    </section>
+
+    <section class="metrics" aria-label="差异概览">
+      <article class="metric-card metric-accent">
+        <span class="metric-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M4 6h10M4 12h16M4 18h8"/><circle cx="18" cy="6" r="2"/><circle cx="15" cy="18" r="2"/></svg>
+        </span>
+        <div class="metric-copy"><span>差异总数</span><strong id="metricTotal">—</strong><small id="metricTotalHint">载入后显示</small></div>
+        <span class="metric-index">01</span>
+      </article>
+      <article class="metric-card">
+        <span class="metric-icon blue" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="12" cy="18" r="2"/><path d="M8 6h8M7 8l4 8M17 8l-4 8"/></svg>
+        </span>
+        <div class="metric-copy"><span>对齐节点</span><strong id="metricMatched">—</strong><small id="metricMatchedHint">基于树关系</small></div>
+        <span class="metric-index">02</span>
+      </article>
+      <article class="metric-card metric-warn" id="conflictMetric">
+        <span class="metric-icon amber" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M12 3 2.8 20h18.4L12 3Z"/><path d="M12 9v5M12 17.2v.2"/></svg>
+        </span>
+        <div class="metric-copy"><span>对齐冲突</span><strong id="metricConflict">—</strong><small id="metricConflictHint">需人工确认</small></div>
+        <span class="metric-index">03</span>
+      </article>
+      <article class="metric-card">
+        <span class="metric-icon green" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M5 12.5 9.5 17 19 7"/></svg>
+        </span>
+        <div class="metric-copy"><span>已修复重算</span><strong id="metricFixed">—</strong><small id="metricFixedHint">历史差异已留存</small></div>
+        <span class="metric-index">04</span>
+      </article>
+    </section>
+
+    <div class="content-grid">
+      <section class="panel diff-panel" aria-labelledby="diffPanelTitle">
+        <div class="panel-header">
+          <div>
+            <span class="section-kicker">DIFF ALIGNMENT</span>
+            <h2 id="diffPanelTitle">差异对齐</h2>
+          </div>
+          <div class="panel-header-meta">
+            <button class="alignment-help" id="alignmentHelp" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.7 9.1a2.5 2.5 0 1 1 3 2.4c-.7.3-.7.9-.7 1.5M12 16.8v.2"/></svg>
+              对齐规则
+            </button>
+            <span class="count-badge"><span id="visibleCount">0</span> 项可见</span>
+          </div>
+        </div>
+
+        <div class="filter-strip" role="group" aria-label="差异类型筛选">
+          <button class="filter-chip active" data-filter="all" type="button">全部 <b id="filterAllCount">0</b></button>
+          <button class="filter-chip" data-filter="role" type="button">角色 <b id="filterRoleCount">0</b></button>
+          <button class="filter-chip" data-filter="name" type="button">名称 <b id="filterNameCount">0</b></button>
+          <button class="filter-chip" data-filter="state" type="button">状态 <b id="filterStateCount">0</b></button>
+          <button class="filter-chip" data-filter="parent" type="button">父子关系 <b id="filterParentCount">0</b></button>
+          <span class="filter-divider" aria-hidden="true"></span>
+          <button class="filter-chip" data-filter="added" type="button">新增 <b id="filterAddedCount">0</b></button>
+          <button class="filter-chip" data-filter="removed" type="button">删除 <b id="filterRemovedCount">0</b></button>
+          <button class="filter-chip filter-conflict" data-filter="conflict" type="button">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5 1.8 17h16.4L10 2.5Z"/><path d="M10 7.5v4M10 14.3v.2"/></svg>
+            冲突 <b id="filterConflictCount">0</b>
+          </button>
+          <button class="show-all-toggle" id="clearFilters" type="button" hidden>清除筛选</button>
+        </div>
+
+        <div class="notice-banner" id="conflictBanner" role="alert" hidden>
+          <div class="notice-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M12 3 2.8 20h18.4L12 3Z"/><path d="M12 9v5M12 17.2v.2"/></svg>
+          </div>
+          <div class="notice-copy">
+            <strong id="conflictBannerTitle">筛选后没有可见差异，但存在对齐冲突</strong>
+            <span id="conflictBannerText"></span>
+          </div>
+          <button class="button small" id="showConflictButton" type="button">只查看冲突</button>
+        </div>
+
+        <div class="diff-column-head" aria-hidden="true">
+          <span>修改前 <em id="beforeNodeCount"></em></span>
+          <span class="column-center">变化</span>
+          <span>修改后 <em id="afterNodeCount"></em></span>
+        </div>
+        <div class="diff-list" id="diffList" role="listbox" aria-label="无障碍树差异列表"></div>
+        <div class="empty-state" id="emptyState" hidden>
+          <span class="empty-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32"><path d="M8 16h4l2.5-6 4 14 2.5-8H28"/></svg>
+          </span>
+          <h3 id="emptyTitle">当前筛选没有差异</h3>
+          <p id="emptyText">调整筛选条件，或检查是否存在被折叠的对齐冲突。</p>
+          <button class="button ghost small" id="emptyReset" type="button">清除筛选</button>
+        </div>
+        <div class="loading-state" id="loadingState" hidden>
+          <span class="loader"></span><span>正在读取只读快照…</span>
+        </div>
+        <div class="panel-footer">
+          <span class="footer-key"><i class="dot role-dot"></i>角色</span>
+          <span class="footer-key"><i class="dot name-dot"></i>名称</span>
+          <span class="footer-key"><i class="dot state-dot"></i>状态</span>
+          <span class="footer-key"><i class="dot parent-dot"></i>父子关系</span>
+          <span class="footer-note">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+            选择行仅更新查看器状态
+          </span>
+        </div>
+      </section>
+
+      <aside class="panel inspector" aria-labelledby="inspectorTitle">
+        <div class="panel-header inspector-header">
+          <div>
+            <span class="section-kicker">READ-ONLY INSPECTOR</span>
+            <h2 id="inspectorTitle">节点详情</h2>
+          </div>
+          <span class="read-only-tag">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+            只读
+          </span>
+        </div>
+        <div id="inspectorContent" class="inspector-content">
+          <div class="inspector-placeholder">
+            <span class="placeholder-orbit" aria-hidden="true"></span>
+            <p>选择左侧任意差异<br>查看角色、名称、状态与 DOM 位置</p>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <section class="panel history-panel" aria-labelledby="historyTitle">
+      <div class="panel-header">
+        <div>
+          <span class="section-kicker">AUDIT TRAIL</span>
+          <h2 id="historyTitle">差异历史</h2>
+        </div>
+        <p class="history-intro">每次修复都会重算相关子树，并保留修复前的差异快照。</p>
+      </div>
+      <div class="history-list" id="historyList"></div>
+    </section>
+
+    <section class="api-strip" aria-label="样例接口">
+      <div>
+        <span class="section-kicker">SAMPLE API</span>
+        <h2>同一业务编号，可重复测试</h2>
+      </div>
+      <code>GET /api/a11y/diff?businessNo=<span id="apiBusinessNo">WO-2026-0801</span>&amp;reset=1</code>
+      <span class="api-note">Go 接口 · 样例快照 · 无页面动作</span>
+    </section>
+
+    <footer class="page-footer">
+      <span>AX Diff Inspector · 2026</span>
+      <span>只读查看器不会向目标页面注入 focus、click 或键盘事件。</span>
+    </footer>
+  </main>
+
+  <div class="modal" id="domModal" hidden>
+    <div class="modal-backdrop" data-close-modal="dom"></div>
+    <div class="modal-card dom-modal-card" role="dialog" aria-modal="true" aria-labelledby="domModalTitle">
+      <div class="modal-head">
+        <div>
+          <span class="section-kicker">SAFE DOM LOCATOR</span>
+          <h2 id="domModalTitle">只读 DOM 定位</h2>
+        </div>
+        <span class="readonly-pill compact">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+          无交互
+        </span>
+        <button class="icon-button close-button" data-close-modal="dom" type="button" aria-label="关闭">×</button>
+      </div>
+      <div class="dom-toolbar">
+        <div class="segmented" role="tablist" aria-label="页面版本">
+          <button class="segment active" id="domBeforeTab" type="button" role="tab">修改前</button>
+          <button class="segment" id="domAfterTab" type="button" role="tab">修改后</button>
+        </div>
+        <div class="target-path-wrap">
+          <span>目标选择器</span>
+          <code id="domTargetSelector">—</code>
+        </div>
+        <span class="locate-state" id="locateState">已高亮</span>
+      </div>
+      <div class="browser-frame">
+        <div class="browser-bar">
+          <span class="traffic"><i></i><i></i><i></i></span>
+          <span class="browser-address" id="domBrowserAddress">/orders/SO-20260801</span>
+          <span class="browser-lock" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+          </span>
+        </div>
+        <div class="page-preview" id="domPreview" inert></div>
+      </div>
+      <div class="modal-foot">
+        <div class="safe-note">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4.5 7v5c0 4.5 3.2 7.5 7.5 9 4.3-1.5 7.5-4.5 7.5-9V7L12 3Z"/><path d="M9 12.2 11 14l4-4"/></svg>
+          <div><strong>定位不代表操作</strong><span>预览页已设为 inert，元素不可聚焦、不可点击，也不会触发页面动作。</span></div>
+        </div>
+        <button class="button ghost" id="copySelectorButton" type="button">复制选择器</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="historyModal" hidden>
+    <div class="modal-backdrop" data-close-modal="history"></div>
+    <div class="modal-card history-modal-card" role="dialog" aria-modal="true" aria-labelledby="historyModalTitle">
+      <div class="modal-head">
+        <div>
+          <span class="section-kicker">ARCHIVED SNAPSHOT</span>
+          <h2 id="historyModalTitle">历史差异快照</h2>
+        </div>
+        <button class="icon-button close-button" data-close-modal="history" type="button" aria-label="关闭">×</button>
+      </div>
+      <div id="historyModalContent" class="history-modal-content"></div>
+    </div>
+  </div>
+
+  <div class="modal" id="ruleModal" hidden>
+    <div class="modal-backdrop" data-close-modal="rule"></div>
+    <div class="modal-card rule-modal-card" role="dialog" aria-modal="true" aria-labelledby="ruleModalTitle">
+      <div class="modal-head">
+        <div>
+          <span class="section-kicker">MATCHING MODEL</span>
+          <h2 id="ruleModalTitle">差异如何对齐</h2>
+        </div>
+        <button class="icon-button close-button" data-close-modal="rule" type="button" aria-label="关闭">×</button>
+      </div>
+      <div class="rule-content" id="ruleModalContent"></div>
+    </div>
+  </div>
+
+  <div class="toast-region" id="toastRegion" role="status" aria-live="polite"></div>
+  <script src="/app.js" defer></script>
+</body>
+</html>
