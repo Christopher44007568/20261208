@@ -1,0 +1,15 @@
+{
+  "name": "multidim-query-builder",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "嵌套多维筛选查询构建器 with Go stub, path diagnostics, incremental evaluation and async isolation",
+  "scripts": {
+    "sync:samples": "node scripts/sync-sample-data.mjs",
+    "test": "node --test web/test/*.test.mjs",
+    "test:go": "go test ./...",
+    "e2e": "node scripts/e2e-go.mjs",
+    "verify": "npm run sync:samples && npm test && go test ./... && npm run e2e",
+    "start": "go run ."
+  }
+}

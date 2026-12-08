@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>多维筛选查询构建器</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232457d6'/%3E%3Ctext x='32' y='45' font-size='38' font-family='Arial,sans-serif' font-weight='bold' fill='white' text-anchor='middle'%3EQ%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell" data-view="builder">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">Q</div>
+        <div>
+          <h1>多维筛选查询构建器</h1>
+          <p>嵌套字段 · 运算符 · 数值区间 · 组间 AND/OR 关系</p>
+        </div>
+      </div>
+      <nav class="view-tabs" aria-label="页面视图">
+        <button type="button" class="tab-button is-active" data-view-nav="builder" data-testid="nav-builder">查询构建</button>
+        <button type="button" class="tab-button" data-view-nav="saved" data-testid="nav-saved">已保存查询 <span id="saved-count-badge" class="count-badge">0</span></button>
+        <button type="button" class="tab-button" data-view-nav="samples" data-testid="nav-samples">本地样例</button>
+      </nav>
+      <div class="stub-panel" data-testid="stub-panel">
+        <div class="stub-status-line">
+          <span id="stub-dot" class="status-dot status-unknown" data-testid="stub-dot"></span>
+          <strong id="stub-state-text" data-testid="stub-state-text">Go 桩未连接</strong>
+        </div>
+        <div class="stub-actions">
+          <button type="button" class="btn btn-small" data-stub-mode="healthy" data-testid="stub-healthy">切换健康</button>
+          <button type="button" class="btn btn-small btn-danger-ghost" data-stub-mode="failure" data-testid="stub-failure">切换失败</button>
+          <button type="button" class="btn btn-small" id="stub-refresh" data-testid="stub-refresh">刷新状态</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-grid">
+      <section class="builder-view" data-view-section="builder" data-testid="builder-view">
+        <div class="toolbar card">
+          <div class="toolbar-group">
+            <label class="query-name-label" for="query-name">查询名称</label>
+            <input id="query-name" data-testid="query-name" class="input query-name-input" value="高价值年轻客户" />
+          </div>
+          <div class="toolbar-group toolbar-actions">
+            <select id="template-select" data-testid="template-select" class="input" aria-label="载入模板"></select>
+            <button type="button" class="btn" id="add-root-group" data-testid="add-root-group">添加根级分组</button>
+            <button type="button" class="btn" id="undo-button" data-testid="undo-button" title="撤销 (Ctrl+Z)">撤销</button>
+            <button type="button" class="btn" id="redo-button" data-testid="redo-button" title="重做 (Ctrl+Y)">重做</button>
+            <button type="button" class="btn btn-primary" id="save-query-button" data-testid="save-query-button">保存查询</button>
+          </div>
+        </div>
+
+        <div class="workspace-grid">
+          <section class="tree-column card" aria-label="查询节点树">
+            <div class="section-title-row">
+              <div>
+                <h2>查询节点</h2>
+                <p>点击诊断可定位节点；拖动或使用上下按钮调整位置。</p>
+              </div>
+              <div class="tree-legend">
+                <span class="legend-dot legend-ok"></span>有效
+                <span class="legend-dot legend-error"></span>需修复
+              </div>
+            </div>
+            <div id="query-tree" class="query-tree" data-testid="query-tree"></div>
+          </section>
+
+          <aside class="side-column">
+            <section class="card diagnostics-card" aria-live="polite">
+              <div class="section-title-row">
+                <div>
+                  <h2>路径级诊断</h2>
+                  <p id="diagnostic-summary" data-testid="diagnostic-summary">正在计算…</p>
+                </div>
+                <span id="diagnostic-count" class="pill pill-ok" data-testid="diagnostic-count">0</span>
+              </div>
+              <div id="diagnostic-list" class="diagnostic-list" data-testid="diagnostic-list"></div>
+            </section>
+
+            <section class="card result-card">
+              <div class="section-title-row">
+                <div>
+                  <h2>本地即时结果</h2>
+                  <p>修改节点后按依赖缓存增量重算</p>
+                </div>
+                <div class="result-count" data-testid="result-count" aria-live="polite"><strong id="result-count-number">0</strong><span>/ <span id="sample-total">0</span> 条</span></div>
+              </div>
+              <div id="recompute-info" class="recompute-info" data-testid="recompute-info"></div>
+              <div class="result-table-wrap">
+                <table class="result-table" data-testid="result-table">
+                  <thead>
+                    <tr>
+                      <th>订单号</th><th>客户</th><th>渠道</th><th>状态</th><th class="num">金额</th><th class="num">年龄</th><th class="num">评分</th>
+                    </tr>
+                  </thead>
+                  <tbody id="result-tbody" data-testid="result-tbody"></tbody>
+                </table>
+              </div>
+              <p id="selected-record-info" class="selected-record-info" data-testid="selected-record-info">未选择结果行；保存查询不会改变此处选择。</p>
+            </section>
+
+            <section class="card server-card">
+              <div class="section-title-row">
+                <div>
+                  <h2>Go 接口桩联调</h2>
+                  <p>健康/失败响应由本地 Go 服务切换，失败后可重试</p>
+                </div>
+              </div>
+              <div class="server-actions">
+                <button type="button" class="btn btn-primary" id="run-server-query" data-testid="run-server-query">调用构建器接口</button>
+                <button type="button" class="btn" id="cancel-server-query" data-testid="cancel-server-query" disabled>取消任务</button>
+                <button type="button" class="btn" id="retry-server-query" data-testid="retry-server-query" disabled>本地重试</button>
+              </div>
+              <div id="server-status" class="server-status" data-testid="server-status" aria-live="polite">尚未调用 Go 接口。</div>
+              <pre id="server-response" class="server-response" data-testid="server-response"></pre>
+            </section>
+          </aside>
+        </div>
+      </section>
+
+      <section class="saved-view" data-view-section="saved" data-testid="saved-view" hidden>
+        <div class="card">
+          <div class="section-title-row">
+            <div><h2>已保存查询</h2><p>保存只追加快照，不会替换当前构建器或结果行选择。</p></div>
+            <button type="button" class="btn" id="refresh-saved" data-testid="refresh-saved">刷新列表</button>
+          </div>
+          <div id="saved-list" class="saved-list" data-testid="saved-list"></div>
+        </div>
+      </section>
+
+      <section class="samples-view" data-view-section="samples" data-testid="samples-view" hidden>
+        <div class="card">
+          <div class="section-title-row">
+            <div><h2>本地样例数据</h2><p>前端引擎与 Go 接口共用 `data/samples.json` 的 24 条记录。</p></div>
+          </div>
+          <div class="result-table-wrap">
+            <table class="result-table" data-testid="samples-table">
+              <thead id="samples-thead"></thead>
+              <tbody id="samples-tbody" data-testid="samples-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast-region" class="toast-region" data-testid="toast-region" aria-live="assertive"></div>
+  <div id="confirm-dialog-root"></div>
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

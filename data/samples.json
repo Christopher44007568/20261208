@@ -1,0 +1,69 @@
+{
+  "fields": [
+    { "key": "id", "label": "订单号", "type": "text" },
+    { "key": "customer", "label": "客户", "type": "text" },
+    {
+      "key": "channel",
+      "label": "渠道",
+      "type": "enum",
+      "options": [
+        { "value": "web", "label": "网页" },
+        { "value": "app", "label": "App" },
+        { "value": "store", "label": "门店" }
+      ]
+    },
+    {
+      "key": "region",
+      "label": "区域",
+      "type": "enum",
+      "options": [
+        { "value": "east", "label": "华东" },
+        { "value": "north", "label": "华北" },
+        { "value": "south", "label": "华南" },
+        { "value": "west", "label": "西部" }
+      ]
+    },
+    {
+      "key": "status",
+      "label": "状态",
+      "type": "enum",
+      "options": [
+        { "value": "pending", "label": "待付款" },
+        { "value": "paid", "label": "已付款" },
+        { "value": "shipped", "label": "已发货" },
+        { "value": "blocked", "label": "已冻结" }
+      ]
+    },
+    { "key": "amount", "label": "金额", "type": "number", "unit": "元", "min": 0, "max": 10000 },
+    { "key": "age", "label": "客户年龄", "type": "number", "unit": "岁", "min": 0, "max": 120 },
+    { "key": "score", "label": "信用分", "type": "number", "unit": "分", "min": 0, "max": 100 },
+    { "key": "createdAt", "label": "创建日期", "type": "date" },
+    { "key": "tags", "label": "标签", "type": "tags" }
+  ],
+  "records": [
+    { "id": "ORD-1001", "customer": "林晓", "channel": "web", "region": "east", "status": "paid", "amount": 268.0, "age": 28, "score": 82, "createdAt": "2026-11-02", "tags": ["vip", "repeat"] },
+    { "id": "ORD-1002", "customer": "陈默", "channel": "app", "region": "north", "status": "shipped", "amount": 599.5, "age": 34, "score": 91, "createdAt": "2026-11-03", "tags": ["repeat"] },
+    { "id": "ORD-1003", "customer": "王楠", "channel": "store", "region": "south", "status": "paid", "amount": 1200.0, "age": 41, "score": 76, "createdAt": "2026-11-04", "tags": ["vip", "store-pickup"] },
+    { "id": "ORD-1004", "customer": "赵琪", "channel": "web", "region": "west", "status": "pending", "amount": 89.9, "age": 22, "score": 61, "createdAt": "2026-11-05", "tags": ["new"] },
+    { "id": "ORD-1005", "customer": "周航", "channel": "app", "region": "east", "status": "paid", "amount": 459.0, "age": 31, "score": 73, "createdAt": "2026-11-06", "tags": ["promo"] },
+    { "id": "ORD-1006", "customer": "吴敏", "channel": "web", "region": "north", "status": "shipped", "amount": 899.0, "age": 45, "score": 88, "createdAt": "2026-11-07", "tags": ["vip", "repeat"] },
+    { "id": "ORD-1007", "customer": "郑爽", "channel": "store", "region": "south", "status": "blocked", "amount": 320.0, "age": 38, "score": 42, "createdAt": "2026-11-08", "tags": ["risk"] },
+    { "id": "ORD-1008", "customer": "冯远", "channel": "app", "region": "west", "status": "paid", "amount": 1580.0, "age": 29, "score": 95, "createdAt": "2026-11-09", "tags": ["vip", "high-value"] },
+    { "id": "ORD-1009", "customer": "褚青", "channel": "web", "region": "east", "status": "shipped", "amount": 199.0, "age": 25, "score": 70, "createdAt": "2026-11-10", "tags": ["promo", "new"] },
+    { "id": "ORD-1010", "customer": "卫兰", "channel": "app", "region": "north", "status": "pending", "amount": 76.0, "age": 19, "score": 58, "createdAt": "2026-11-11", "tags": ["new"] },
+    { "id": "ORD-1011", "customer": "蒋峰", "channel": "store", "region": "east", "status": "paid", "amount": 2300.0, "age": 52, "score": 90, "createdAt": "2026-11-12", "tags": ["vip", "wholesale"] },
+    { "id": "ORD-1012", "customer": "沈月", "channel": "web", "region": "south", "status": "shipped", "amount": 499.0, "age": 36, "score": 84, "createdAt": "2026-11-13", "tags": ["repeat"] },
+    { "id": "ORD-1013", "customer": "韩松", "channel": "app", "region": "east", "status": "paid", "amount": 350.0, "age": 27, "score": 79, "createdAt": "2026-11-14", "tags": ["promo"] },
+    { "id": "ORD-1014", "customer": "杨帆", "channel": "web", "region": "north", "status": "blocked", "amount": 1299.0, "age": 48, "score": 37, "createdAt": "2026-11-15", "tags": ["risk", "high-value"] },
+    { "id": "ORD-1015", "customer": "朱婷", "channel": "store", "region": "west", "status": "shipped", "amount": 680.0, "age": 33, "score": 81, "createdAt": "2026-11-16", "tags": ["store-pickup"] },
+    { "id": "ORD-1016", "customer": "秦朗", "channel": "app", "region": "south", "status": "paid", "amount": 210.0, "age": 24, "score": 69, "createdAt": "2026-11-17", "tags": ["new", "promo"] },
+    { "id": "ORD-1017", "customer": "尤佳", "channel": "web", "region": "east", "status": "pending", "amount": 999.0, "age": 39, "score": 72, "createdAt": "2026-11-18", "tags": [] },
+    { "id": "ORD-1018", "customer": "许巍", "channel": "store", "region": "north", "status": "paid", "amount": 1750.0, "age": 44, "score": 87, "createdAt": "2026-11-19", "tags": ["vip", "wholesale"] },
+    { "id": "ORD-1019", "customer": "何静", "channel": "app", "region": "west", "status": "shipped", "amount": 159.0, "age": 21, "score": 66, "createdAt": "2026-11-20", "tags": ["new"] },
+    { "id": "ORD-1020", "customer": "吕刚", "channel": "web", "region": "south", "status": "paid", "amount": 720.0, "age": 57, "score": 93, "createdAt": "2026-11-21", "tags": ["repeat", "vip"] },
+    { "id": "ORD-1021", "customer": "施然", "channel": "store", "region": "east", "status": "pending", "amount": 420.0, "age": 30, "score": 54, "createdAt": "2026-11-22", "tags": ["store-pickup"] },
+    { "id": "ORD-1022", "customer": "张蕾", "channel": "app", "region": "north", "status": "paid", "amount": 88.0, "age": 26, "score": 77, "createdAt": "2026-11-23", "tags": ["promo", "new"] },
+    { "id": "ORD-1023", "customer": "孔令", "channel": "web", "region": "west", "status": "shipped", "amount": 1120.0, "age": 42, "score": 89, "createdAt": "2026-11-24", "tags": ["high-value", "repeat"] },
+    { "id": "ORD-1024", "customer": "曹颖", "channel": "store", "region": "south", "status": "paid", "amount": 240.0, "age": 35, "score": 80, "createdAt": "2026-11-25", "tags": ["repeat"] }
+  ]
+}
