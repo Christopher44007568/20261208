@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>交互式数据对比矩阵</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark">Δ</span>
+        <div>
+          <h1>交互式数据对比矩阵</h1>
+          <p>稳定实体映射 · 行列固定 · 差异批注</p>
+        </div>
+      </div>
+      <div class="version-switcher" aria-label="比较版本">
+        <div class="version-field">
+          <span class="version-tag tag-a">A</span>
+          <label for="left-version">基准</label>
+          <select id="left-version"></select>
+          <span class="version-meta" id="left-meta"></span>
+        </div>
+        <button class="swap-button" id="swap-versions" title="交换基准与比较版本" aria-label="交换版本">⇄</button>
+        <div class="version-field">
+          <span class="version-tag tag-b">B</span>
+          <label for="right-version">比较</label>
+          <select id="right-version"></select>
+          <span class="version-meta" id="right-meta"></span>
+        </div>
+        <button class="ghost-button" id="reload-button" title="重新通过模拟器队列获取数据">刷新</button>
+      </div>
+      <div class="connection" title="Go 数据模拟器">
+        <span class="connection-dot" id="health-dot"></span>
+        <span id="health-text">连接中</span>
+      </div>
+    </header>
+
+    <section class="selection-bar" aria-label="选择与操作">
+      <div class="selection-summary">
+        <span class="selection-chip" id="selected-entity-chip">已选实体 0</span>
+        <span class="selection-chip" id="selected-cell-chip">已选单元格 0</span>
+        <button class="selection-chip pending-chip" id="pending-button">
+          待处理 <b id="pending-count">0</b>
+        </button>
+        <span class="mapping-hint" id="mapping-hint">选择按实体 ID 映射，不按行号</span>
+      </div>
+      <div class="selection-actions">
+        <button class="ghost-button" id="select-diff-button">选择可见差异</button>
+        <button class="ghost-button" id="clear-selection-button">清除选择</button>
+        <button class="primary-button" id="batch-note-button">批量备注</button>
+        <button class="ghost-button" id="export-button">导出差异</button>
+        <button class="ghost-button" id="save-view-button">保存视图</button>
+      </div>
+    </section>
+
+    <main class="workspace">
+      <aside class="filters-panel panel-card" aria-label="筛选">
+        <div class="panel-head">
+          <h2>筛选与固定</h2>
+          <button class="text-button" id="reset-filters">重置</button>
+        </div>
+        <label class="search-field">
+          <span>搜索实体或值</span>
+          <input id="filter-search" type="search" placeholder="实体 ID、名称、值、备注" autocomplete="off">
+        </label>
+        <div class="filter-group">
+          <h3>单元格状态</h3>
+          <div class="status-list" id="status-filters"></div>
+        </div>
+        <div class="filter-group">
+          <h3>实体存在</h3>
+          <div class="toggle-list" id="side-filters"></div>
+        </div>
+        <div class="filter-group compact">
+          <label class="toggle"><input id="notes-only" type="checkbox"> 仅有备注</label>
+          <label class="toggle"><input id="selected-only" type="checkbox"> 仅显示已选</label>
+        </div>
+        <div class="filter-group">
+          <h3>显示字段</h3>
+          <div class="column-list" id="column-filters"></div>
+        </div>
+        <div class="filter-group">
+          <h3>恢复组合</h3>
+          <p class="small-note" id="restore-hint">切换版本对时会自动恢复该版本对的固定行、固定列、尺寸与筛选。</p>
+          <button class="ghost-button full-button" id="restore-layout-button">恢复当前版本对组合</button>
+        </div>
+        <div class="filter-group">
+          <h3>已保存视图</h3>
+          <div class="saved-views" id="saved-views"></div>
+        </div>
+      </aside>
+
+      <section class="main-panel">
+        <div class="matrix-topline">
+          <div class="matrix-stats" id="matrix-stats"></div>
+          <div class="matrix-tools">
+            <span class="scope-label" id="matrix-scope">—</span>
+            <span class="legend"><i class="legend-dot changed"></i>变更</span>
+            <span class="legend"><i class="legend-dot only-left"></i>仅 A</span>
+            <span class="legend"><i class="legend-dot only-right"></i>仅 B</span>
+          </div>
+        </div>
+        <div class="restore-banner" id="restore-banner" hidden></div>
+        <div class="loading-overlay" id="loading-overlay" hidden>
+          <div class="loader"></div>
+          <span>模拟器队列处理中…</span>
+        </div>
+        <div class="matrix-scroll" id="matrix-scroll" tabindex="0" role="region" aria-label="数据对比矩阵">
+          <div class="matrix-root" id="matrix-root"></div>
+          <div class="empty-state" id="empty-state" hidden>
+            <h3>没有符合筛选条件的行</h3>
+            <p>调整状态、存在性或字段筛选，或清除“仅显示已选”。</p>
+          </div>
+        </div>
+
+        <div class="bottom-panel">
+          <div class="panel-tabs" role="tablist">
+            <button class="tab-button active" data-tab="simulator" role="tab">模拟器调用队列</button>
+            <button class="tab-button" data-tab="history" role="tab">只读历史</button>
+            <button class="tab-button" data-tab="notes" role="tab">备注</button>
+          </div>
+          <div class="tab-panel active" id="tab-simulator" role="tabpanel">
+            <div class="tab-header">
+              <div>
+                <strong>按调用队列发送数据</strong>
+                <span class="small-note">每次响应保留排队、处理与总响应时间；仅应用最新结果。</span>
+              </div>
+              <div class="tab-header-actions">
+                <span class="queue-summary" id="queue-summary">尚无调用</span>
+                <button class="ghost-button" id="repeat-compare">连发 3 次同类比较</button>
+                <button class="text-button" id="reset-sim-log">清空日志</button>
+              </div>
+            </div>
+            <div class="sim-log" id="sim-log"></div>
+          </div>
+          <div class="tab-panel" id="tab-history" role="tabpanel">
+            <div class="history-layout">
+              <div class="history-list" id="history-list"></div>
+              <div class="history-detail" id="history-detail">
+                <div class="placeholder">选择左侧历史条目查看只读快照。快照不会锁住当前矩阵。</div>
+              </div>
+            </div>
+          </div>
+          <div class="tab-panel" id="tab-notes" role="tabpanel">
+            <div class="notes-layout">
+              <div class="notes-feed" id="notes-feed"></div>
+              <div class="note-scopes" id="note-scopes"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="right-rail">
+        <div class="rail-card">
+          <div class="rail-head">
+            <h2>待处理选择</h2><span class="count-badge" id="rail-pending-count">0</span>
+          </div>
+          <p class="small-note">切换版本后，不存在的实体保留原始 ID 并停放在这里；回到存在的版本对时自动恢复。</p>
+          <div class="pending-list" id="pending-list"></div>
+        </div>
+        <div class="rail-card">
+          <div class="rail-head">
+            <h2>当前版本对备注</h2><span class="count-badge" id="rail-note-count">0</span>
+          </div>
+          <div class="note-preview" id="current-note-preview"></div>
+        </div>
+        <div class="rail-card grow">
+          <div class="rail-head"><h2>操作提示</h2></div>
+          <ul class="hints">
+            <li>点击列头 <b>📌</b> 固定列；点击行首 <b>★</b> 固定行。</li>
+            <li>拖动列头右缘或行底缘调整尺寸。</li>
+            <li>点击单元格左上角方框选择差异，可批量备注。</li>
+            <li>历史快照只读，不影响上方实时矩阵继续操作。</li>
+          </ul>
+        </div>
+      </aside>
+    </main>
+
+    <div class="toast-region" id="toast-region" aria-live="polite"></div>
+
+    <div class="composer" id="note-composer" hidden>
+      <div class="composer-head">
+        <div><h2>批量添加备注</h2><span class="small-note" id="composer-scope"></span></div>
+        <button class="icon-button" id="close-composer" aria-label="关闭">×</button>
+      </div>
+      <div class="composer-targets" id="composer-targets"></div>
+      <div class="composer-row">
+        <label>备注类型
+          <select id="note-kind">
+            <option value="note">说明</option>
+            <option value="review">复核</option>
+            <option value="risk">风险</option>
+            <option value="decision">决策</option>
+          </select>
+        </label>
+        <label>记录人
+          <input id="note-author" value="本机用户" maxlength="40">
+        </label>
+      </div>
+      <label class="composer-text">备注内容
+        <textarea id="note-text" rows="4" maxlength="4000" placeholder="写给当前版本对的复核说明…"></textarea>
+      </label>
+      <div class="composer-footer">
+        <span class="isolation-note" id="composer-isolation">备注按版本对隔离，追加写入，不会覆盖其他版本备注。</span>
+        <button class="primary-button" id="submit-note" disabled>追加备注</button>
+      </div>
+    </div>
+
+    <div class="composer small-composer" id="view-composer" hidden>
+      <div class="composer-head">
+        <div><h2>保存当前视图</h2><span class="small-note">固定行、固定列、尺寸与筛选组合</span></div>
+        <button class="icon-button" id="close-view-composer" aria-label="关闭">×</button>
+      </div>
+      <label class="composer-text">视图名称
+        <input id="view-name" maxlength="80" placeholder="例如：续费风险复核">
+      </label>
+      <div class="composer-footer">
+        <span class="isolation-note">保存后可随时恢复这一组合。</span>
+        <button class="primary-button" id="submit-view" disabled>保存视图</button>
+      </div>
+    </div>
+
+    <div class="export-menu" id="export-menu" hidden>
+      <div class="export-head"><h2>导出差异</h2><span class="small-note">每条记录保留 A/B 双方版本与值</span></div>
+      <label class="toggle"><input id="export-selected-only" type="checkbox"> 仅导出已选实体</label>
+      <label class="toggle"><input id="export-with-notes" type="checkbox" checked> 附带当前版本对备注</label>
+      <div class="export-actions">
+        <button class="primary-button" data-format="csv">导出 CSV</button>
+        <button class="ghost-button" data-format="json">导出 JSON</button>
+      </div>
+    </div>
+  </div>
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
