@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>双语内容同步编辑器 · Bilingual Content Sync Editor</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%232f54eb'/%3E%3Ctext x='50' y='72' font-size='56' text-anchor='middle' fill='white' font-family='Arial,sans-serif' font-weight='bold'%3EB%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">译</div>
+      <div class="brand-text">
+        <h1>双语内容同步编辑器</h1>
+        <p class="subtitle">稳定概念 ID · 区间复核提示 · 拆分合并谱系 · Go Mock 同步可追踪</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <span id="api-status" class="api-status" data-testid="api-status">
+        <span class="status-dot"></span><span id="api-status-text">Mock API 连接中…</span>
+      </span>
+      <button id="reset-demo-btn" class="btn btn-ghost" data-testid="reset-demo" type="button">重置演示数据</button>
+    </div>
+  </header>
+
+  <section class="toolbar" aria-label="筛选与同步工具栏">
+    <div class="filter-group" role="group" aria-label="段落筛选">
+      <button class="chip is-active" data-filter="all" data-testid="filter-all" type="button">
+        全部段落 <span class="chip-count" id="count-all">0</span>
+      </button>
+      <button class="chip" data-filter="changed" data-testid="filter-changed" type="button">
+        待复核变化 <span class="chip-count chip-amber" id="count-changed">0</span>
+      </button>
+      <button class="chip" data-filter="failed" data-testid="filter-failed" type="button">
+        同步失败 <span class="chip-count chip-red" id="count-failed">0</span>
+      </button>
+    </div>
+    <div class="sync-group">
+      <label class="chaos-toggle" title="开启后，本批同步中的最后一个概念会在首次尝试时确定性失败，重试即成功，用于验证成功/失败记录与第二次跳过。">
+        <input type="checkbox" id="chaos-toggle" checked data-testid="chaos-toggle">
+        <span>故障注入：本批最后一项首次失败</span>
+      </label>
+      <button id="sync-btn" class="btn btn-primary" data-testid="sync-btn" type="button">
+        <span id="sync-btn-label">同步当前筛选</span>
+      </button>
+    </div>
+  </section>
+
+  <main class="layout">
+    <section class="editor-column" aria-label="双语段落编辑区">
+      <div id="editor-banner" class="banner" data-testid="editor-banner" hidden></div>
+      <div id="paragraph-list" class="paragraph-list" data-testid="paragraph-list"></div>
+      <div id="empty-state" class="empty-state" data-testid="empty-state" hidden>
+        当前筛选下没有段落。<br>切换到「全部段落」或先修改任意段落产生变化。
+      </div>
+    </section>
+
+    <aside class="records-column" aria-label="同步与请求记录">
+      <section class="panel" aria-labelledby="sync-panel-title">
+        <header class="panel-head">
+          <h2 id="sync-panel-title">双语内容同步记录</h2>
+          <button id="refresh-records-btn" class="btn btn-mini" data-testid="refresh-records" type="button">刷新</button>
+        </header>
+        <div id="sync-summary" class="sync-summary" data-testid="sync-summary"></div>
+        <div id="run-list" class="run-list" data-testid="run-list"></div>
+      </section>
+
+      <section class="panel" aria-labelledby="request-panel-title">
+        <header class="panel-head">
+          <h2 id="request-panel-title">请求来源日志</h2>
+        </header>
+        <div id="request-list" class="request-list" data-testid="request-list"></div>
+      </section>
+
+      <section class="panel" aria-labelledby="checkpoint-panel-title">
+        <header class="panel-head">
+          <h2 id="checkpoint-panel-title">已完成检查点（第二次同步跳过）</h2>
+        </header>
+        <div id="checkpoint-list" class="checkpoint-list" data-testid="checkpoint-list"></div>
+      </section>
+    </aside>
+  </main>
+
+  <div id="toast-root" class="toast-root" data-testid="toast-root" aria-live="polite"></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

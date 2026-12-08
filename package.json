@@ -1,0 +1,15 @@
+{
+  "name": "bilingual-sync-editor",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "双语内容同步编辑器：稳定概念 ID、区间复核、拆分合并谱系与 Go Mock 同步记录",
+  "scripts": {
+    "test": "node --test web/js/engine.test.mjs",
+    "check:js": "node --check web/js/engine.js && node --check web/js/api.js && node --check web/js/app.js",
+    "smoke:e2e": "node web/smoke/e2e.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
