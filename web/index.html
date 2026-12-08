@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>自定义元素降级加载器演示</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="page-header">
+      <h1>自定义元素降级加载器</h1>
+      <p>元素未升级时保留静态内容；模块失败、重复注册进入诊断；过期结果仅留档。</p>
+    </header>
+
+    <section class="panel" aria-label="故障注入控制台">
+      <h2>故障注入</h2>
+      <div class="control-row">
+        <label>业务键
+          <select id="fault-key">
+            <option value="*">全部（*）</option>
+            <option value="cust-1001">cust-1001</option>
+            <option value="cust-1002">cust-1002</option>
+            <option value="order-2001">order-2001</option>
+            <option value="notice-3001">notice-3001</option>
+          </select>
+        </label>
+        <label>HTTP 状态
+          <input id="fault-status" type="number" value="503" min="400" max="599" />
+        </label>
+        <label>延迟(ms)
+          <input id="fault-delay" type="number" value="0" min="0" step="100" />
+        </label>
+        <button id="apply-fault" type="button">注入故障</button>
+        <button id="clear-fault" type="button">清除故障</button>
+      </div>
+      <div class="control-row">
+        <button id="retry-failed" type="button">重试降级元素</button>
+        <button id="cancel-loading" type="button">取消在途加载</button>
+        <button id="export-snapshot" type="button">导出快照</button>
+        <button id="import-snapshot" type="button">重放慢照</button>
+      </div>
+    </section>
+
+    <main class="card-grid">
+      <customer-card data-biz-key="cust-1001" data-tag="customer-card">
+        <div class="fallback">
+          <h3>客户档案（静态降级内容）</h3>
+          <p>业务键 cust-1001：动态模块未就绪时，这段静态内容始终可读。</p>
+          <label>备注 <textarea name="note" rows="2">我是静态内容里已输入的文字</textarea></label>
+        </div>
+      </customer-card>
+
+      <customer-card data-biz-key="cust-1002" data-tag="customer-card-2">
+        <div class="fallback">
+          <h3>客户档案（静态降级内容）</h3>
+          <p>业务键 cust-1002：升级失败或被取消时，页面不会重建，输入继续保留。</p>
+          <label>备注 <textarea name="note" rows="2"></textarea></label>
+        </div>
+      </customer-card>
+
+      <order-card data-biz-key="order-2001" data-tag="order-card">
+        <div class="fallback">
+          <h3>订单 #2001（静态降级内容）</h3>
+          <p>业务键 order-2001：已挂载实例就地升级，不会被强制替换。</p>
+          <label>备注 <textarea name="note" rows="2"></textarea></label>
+        </div>
+      </order-card>
+
+      <broken-card data-biz-key="notice-3001" data-tag="broken-card">
+        <div class="fallback">
+          <h3>公告卡片（静态降级内容）</h3>
+          <p>业务键 notice-3001：其模块在求值时抛错，应保持静态内容并进入降级诊断。</p>
+        </div>
+      </broken-card>
+    </main>
+
+    <section class="panel" aria-label="诊断面板">
+      <h2>诊断与留档</h2>
+      <div class="diag-columns">
+        <div>
+          <h3>加载条目</h3>
+          <pre id="entries-view" class="diag-box">（等待加载）</pre>
+        </div>
+        <div>
+          <h3>过期结果留档</h3>
+          <pre id="archive-view" class="diag-box">[]</pre>
+        </div>
+        <div>
+          <h3>事件流</h3>
+          <pre id="events-view" class="diag-box"></pre>
+        </div>
+      </div>
+    </section>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

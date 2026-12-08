@@ -1,0 +1,11 @@
+{
+  "name": "degradation-loader-demo",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "自定义元素降级加载器与 Go 数据模拟器演示",
+  "scripts": {
+    "test": "node --test tests/loader.test.js tests/snapshot.test.js",
+    "serve": "cd simulator && go run . -addr :8080 -web ../web"
+  }
+}
