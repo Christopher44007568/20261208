@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>容器查询降级实验室</title>
+    <link rel="stylesheet" href="./css/lab.css" />
+  </head>
+  <body>
+    <header class="lab-header">
+      <h1>容器查询降级实验室</h1>
+      <p class="subtitle">
+        原生 CSS 容器查询 ↔ ResizeObserver 尺寸监听降级 · Go 请求代理 · 带任务身份的暂存续作
+      </p>
+    </header>
+
+    <section class="panel" id="control-panel">
+      <div class="control-group">
+        <h2>1. 能力检测与实现</h2>
+        <div id="detection" class="detection">检测中…</div>
+        <div class="btn-row" role="group" aria-label="引擎切换">
+          <button data-engine="auto" class="active">自动</button>
+          <button data-engine="native">强制原生 CQ</button>
+          <button data-engine="fallback">强制尺寸监听</button>
+        </div>
+        <div id="engine-stats" class="stats"></div>
+      </div>
+
+      <div class="control-group">
+        <h2>2. Go 请求代理</h2>
+        <div class="btn-row" role="group" aria-label="代理模式">
+          <button data-mode="success" class="active">成功</button>
+          <button data-mode="offline">离线</button>
+          <button data-mode="timeout">超时</button>
+        </div>
+        <button id="call-upstream" class="primary">调用上游接口</button>
+        <button id="refresh-metrics">刷新指标</button>
+        <div id="proxy-result" class="result"></div>
+        <div id="proxy-metrics" class="stats"></div>
+      </div>
+
+      <div class="control-group">
+        <h2>3. 暂存记录（源对象删除后续作）</h2>
+        <div class="btn-row">
+          <button id="create-staging">新建暂存（携带当前选择）</button>
+          <button id="delete-source">模拟源对象被删除</button>
+          <button id="resume-staging">续作孤儿记录</button>
+          <button id="submit-staging">提交</button>
+        </div>
+        <div id="staging-status" class="result"></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>4. 桌面 / 窄屏 / 嵌套容器（行为一致）</h2>
+      <p class="hint">
+        拖动分隔条或缩放窗口改变容器宽度；每个组件只监听自己的容器，嵌套容器变化只重算相关组件。
+      </p>
+      <div class="stage">
+        <div class="resize-track" id="outer-track">
+          <label>外层容器 <span id="outer-width"></span></label>
+          <input type="range" id="outer-range" min="240" max="1100" value="900" />
+          <div class="cq-shell" id="outer-container">
+            <div class="component-toolbar">
+              <button class="toggle-view" data-target="orders">切换表格 / 卡片</button>
+              <span class="selection-label" id="orders-selection"></span>
+            </div>
+            <div id="orders" class="cq-host" data-component-host="orders"></div>
+
+            <div class="nested-wrap" id="nested-track">
+              <label>嵌套容器 <span id="inner-width"></span></label>
+              <input type="range" id="inner-range" min="180" max="700" value="420" />
+              <div class="cq-shell nested" id="inner-container">
+                <div class="component-toolbar">
+                  <button class="toggle-view" data-target="nested">切换表格 / 卡片</button>
+                  <span class="selection-label" id="nested-selection"></span>
+                </div>
+                <div id="nested" class="cq-host" data-component-host="nested"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>事件日志</h2>
+      <ol id="event-log" class="event-log"></ol>
+    </section>
+
+    <script type="module" src="./js/app.js"></script>
+  </body>
+</html>

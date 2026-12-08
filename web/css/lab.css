@@ -1,0 +1,264 @@
+:root {
+  --bg: #0f1420;
+  --panel: #182032;
+  --panel-2: #1f2a42;
+  --text: #e6ebf5;
+  --muted: #93a0b8;
+  --accent: #5aa2ff;
+  --accent-2: #7ee0c3;
+  --warn: #ffb454;
+  --danger: #ff6b6b;
+  --border: #2a3650;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+}
+
+.lab-header {
+  padding: 24px 28px 12px;
+}
+
+.lab-header h1 {
+  margin: 0 0 6px;
+  font-size: 26px;
+}
+
+.subtitle {
+  margin: 0;
+  color: var(--muted);
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  margin: 16px 28px;
+  padding: 18px 20px;
+}
+
+.panel h2 {
+  margin: 0 0 12px;
+  font-size: 17px;
+}
+
+.control-group {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.control-group:last-child {
+  border-bottom: none;
+}
+
+.btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0;
+}
+
+button {
+  background: var(--panel-2);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 14px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+button:hover {
+  border-color: var(--accent);
+}
+
+button.active,
+button.primary {
+  background: var(--accent);
+  color: #08111f;
+  border-color: var(--accent);
+  font-weight: 600;
+}
+
+.detection {
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: 13px;
+  background: var(--panel-2);
+  border-radius: 8px;
+  padding: 10px 12px;
+  white-space: pre-wrap;
+}
+
+.stats,
+.result {
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: 12.5px;
+  color: var(--accent-2);
+  margin-top: 8px;
+  white-space: pre-wrap;
+}
+
+.hint {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.stage {
+  display: flex;
+  gap: 16px;
+}
+
+.resize-track {
+  flex: 1;
+  min-width: 0;
+}
+
+input[type="range"] {
+  width: 100%;
+  margin: 6px 0 10px;
+}
+
+.cq-shell {
+  container-type: inline-size;
+  container-name: shell;
+  border: 1px dashed var(--accent);
+  border-radius: 10px;
+  padding: 12px;
+  background: #121a2b;
+  overflow: hidden;
+  resize: horizontal;
+  min-width: 240px;
+  max-width: 100%;
+}
+
+.cq-shell.nested {
+  border-color: var(--accent-2);
+  margin-top: 14px;
+  resize: horizontal;
+}
+
+.component-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.selection-label {
+  color: var(--warn);
+  font-size: 13px;
+}
+
+.cq-host {
+  min-height: 60px;
+}
+
+.cq-grid {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(var(--cq-columns, 1), minmax(0, 1fr));
+}
+
+.cq-row {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  background: var(--panel-2);
+  cursor: pointer;
+  user-select: none;
+}
+
+.cq-row:hover {
+  border-color: var(--accent);
+}
+
+.cq-row.is-selected {
+  border-color: var(--warn);
+  box-shadow: inset 0 0 0 1px var(--warn);
+  background: #2a2418;
+}
+
+.cq-row-table {
+  display: flex;
+  align-items: center;
+}
+
+.cq-badge {
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--muted);
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+}
+
+.nested-wrap {
+  min-width: 0;
+}
+
+.event-log {
+  max-height: 240px;
+  overflow: auto;
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: 12.5px;
+  color: var(--muted);
+  padding-left: 20px;
+}
+
+.event-log li {
+  margin-bottom: 4px;
+}
+
+.event-log .ok {
+  color: var(--accent-2);
+}
+
+.event-log .bad {
+  color: var(--danger);
+}
+
+/* Real native container queries (used by the native engine). The fallback
+   engine instead sets --cq-columns from JS measurements. */
+@container shell (max-width: 479px) {
+  .cq-shell .cq-grid {
+    --cq-columns: 1;
+  }
+}
+
+@container shell (min-width: 480px) and (max-width: 759px) {
+  .cq-shell .cq-grid {
+    --cq-columns: 2;
+  }
+}
+
+@container shell (min-width: 760px) {
+  .cq-shell .cq-grid {
+    --cq-columns: 4;
+  }
+}
+
+/* Fallback-only styling driven by the data attribute the JS engine writes. */
+.cq-host[data-columns="1"] .cq-grid {
+  --cq-columns: 1;
+}
+
+.cq-host[data-columns="2"] .cq-grid {
+  --cq-columns: 2;
+}
+
+.cq-host[data-columns="4"] .cq-grid {
+  --cq-columns: 4;
+}
+
+@media (max-width: 720px) {
+  .panel {
+    margin: 12px;
+  }
+}

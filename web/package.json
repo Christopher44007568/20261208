@@ -1,0 +1,10 @@
+{
+  "name": "container-query-fallback-lab-web",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Front-end for the container-query fallback lab (native CQ vs ResizeObserver fallback).",
+  "scripts": {
+    "test": "node --test \"test/**/*.test.js\""
+  }
+}
