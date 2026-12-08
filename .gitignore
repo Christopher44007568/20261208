@@ -1,0 +1,11 @@
+# Runtime state created by the server (seed data is embedded/testdata).
+data/store.json
+data/store.json.tmp
+
+# Build artifacts
+/cspreplay
+/cspreplay.exe
+*.test
+
+# Node / e2e scratch
+node_modules/

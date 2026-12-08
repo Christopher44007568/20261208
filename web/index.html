@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CSP 违规回放器</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="logo" aria-hidden="true">CSP</div>
+    <div class="brand-text">
+      <h1>内容安全策略违规回放器</h1>
+      <p class="subtitle">本地导入违规事件 · 按页面 / 资源 / 指令分组 · 改策略只重放受影响规则 · 旧版本结果永不覆盖</p>
+    </div>
+  </div>
+  <div class="top-actions">
+    <div class="endpoint-badge" id="endpointBadge" title="Go 本地测试端点版本标记">
+      <span class="status-dot ok"></span>
+      <span class="endpoint-label">测试端点</span>
+      <strong id="endpointVersion">连接中…</strong>
+      <button type="button" class="btn btn-ghost btn-sm" id="btnCompare">版本比较</button>
+    </div>
+    <button type="button" class="btn btn-ghost" id="btnReset">重置示例数据</button>
+    <button type="button" class="btn btn-primary" id="btnImport">导入违规事件</button>
+  </div>
+</header>
+
+<main class="layout">
+  <section class="panel policy-panel" aria-labelledby="policyTitle">
+    <div class="panel-head">
+      <h2 id="policyTitle">策略版本</h2>
+      <span class="version-tag" id="currentPolicyTag" data-policy="">policy-v1</span>
+    </div>
+    <p class="hint">编辑 CSP 文本后保存会生成<b>新的不可变版本</b>；系统比对指令差异，只重放受影响事件，其余事件保留原策略版本下的历史判定。</p>
+    <textarea id="policyText" class="policy-editor" spellcheck="false" aria-label="CSP 策略文本"></textarea>
+    <div class="policy-actions">
+      <button type="button" class="btn btn-primary" id="btnSavePolicy">保存策略并分析影响</button>
+      <button type="button" class="btn btn-ghost" id="btnReloadPolicy">还原为当前版本</button>
+    </div>
+    <div id="policyFeedback" class="feedback" role="alert" aria-live="assertive"></div>
+    <div id="impactBox" class="impact-box" hidden>
+      <div class="impact-title" id="impactTitle"></div>
+      <div class="impact-changes" id="impactChanges"></div>
+      <div class="impact-actions">
+        <button type="button" class="btn btn-accent" id="btnReplayAffected">只重放受影响规则（<span id="affectedCount">0</span> 个事件）</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="btnDismissImpact">稍后</button>
+      </div>
+    </div>
+    <details class="version-history" open>
+      <summary>策略版本历史（<span id="policyVersionCount">1</span> 个版本，全部保留）</summary>
+      <ul class="version-list" id="policyVersionList"></ul>
+    </details>
+  </section>
+
+  <section class="panel groups-panel" aria-labelledby="groupsTitle">
+    <div class="panel-head groups-head">
+      <h2 id="groupsTitle">违规分组</h2>
+      <div class="tabs" role="tablist" aria-label="分组维度">
+        <button type="button" class="tab active" role="tab" aria-selected="true" data-dim="page">按页面</button>
+        <button type="button" class="tab" role="tab" aria-selected="false" data-dim="resource">按资源</button>
+        <button type="button" class="tab" role="tab" aria-selected="false" data-dim="directive">按指令</button>
+      </div>
+      <button type="button" class="btn btn-accent" id="btnReplayAll">全部回放</button>
+    </div>
+    <div class="stats-row" id="statsRow" aria-live="polite"></div>
+    <div class="unresolved-banner" id="unresolvedBanner" hidden>
+      <span id="unresolvedText"></span>
+      <button type="button" class="btn btn-accent btn-sm" id="btnReplayUnresolved">回放未判定事件</button>
+    </div>
+    <div class="group-list" id="groupList"></div>
+  </section>
+</main>
+
+<div class="modal-overlay" id="importModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="importTitle">
+    <div class="modal-head">
+      <h3 id="importTitle">导入本地 CSP 违规事件</h3>
+      <button type="button" class="icon-btn" data-close-modal="importModal" aria-label="关闭">×</button>
+    </div>
+    <div class="modal-body">
+      <p class="hint">支持标准 <code>{"csp-report":…}</code> 信封、裸报告、JSON 数组与 JSONL。解析与回放全部在本机完成，<b>不会请求报告中的外部资源</b>。</p>
+      <div class="import-actions">
+        <label class="btn btn-ghost file-label">选择文件（.json / .jsonl）
+          <input type="file" id="importFile" accept=".json,.jsonl,application/json" hidden />
+        </label>
+        <button type="button" class="btn btn-ghost" id="btnLoadSample">载入内置示例（16 条）</button>
+        <a class="btn btn-ghost btn-sm" href="/api/fixtures/sample-csp-reports.json" download>下载示例文件</a>
+      </div>
+      <textarea id="importContent" class="import-editor" rows="9" placeholder='粘贴 JSON / JSONL，例如：&#10;{"csp-report":{"document-uri":"https://page.example/","blocked-uri":"https://cdn.example/x.js","effective-directive":"script-src"}}'></textarea>
+      <div id="importFeedback" class="feedback" role="alert"></div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn btn-ghost" data-close-modal="importModal">取消</button>
+      <button type="button" class="btn btn-primary" id="btnDoImport">导入事件</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="compareModal" hidden>
+  <div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="compareTitle">
+    <div class="modal-head">
+      <h3 id="compareTitle">Go 测试端点版本比较</h3>
+      <button type="button" class="icon-btn" data-close-modal="compareModal" aria-label="关闭">×</button>
+    </div>
+    <div class="modal-body">
+      <p class="hint">测试端点 <code>/api/test/version</code> 的响应携带 <code>X-CSP-Test-Version</code> 标记，可比较任意版本号。</p>
+      <div class="compare-row">
+        <label>版本 A
+          <select id="compareA"></select>
+        </label>
+        <span class="compare-vs">vs</span>
+        <label>版本 B
+          <select id="compareB"></select>
+        </label>
+        <button type="button" class="btn btn-primary" id="btnDoCompare">比较</button>
+      </div>
+      <div id="compareResult" class="compare-result" role="status"></div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn btn-ghost" data-close-modal="compareModal">关闭</button>
+    </div>
+  </div>
+</div>
+
+<aside class="drawer" id="eventDrawer" aria-label="事件详情" hidden>
+  <div class="drawer-head">
+    <div><h3 id="eventTitle">事件详情</h3><p class="drawer-sub" id="eventSub"></p></div>
+    <button type="button" class="icon-btn" id="btnCloseEvent" aria-label="关闭事件详情">×</button>
+  </div>
+  <div class="drawer-body" id="eventBody"></div>
+</aside>
+
+<aside class="drawer drawer-wide" id="replayDrawer" aria-label="违规回放" hidden>
+  <div class="drawer-head">
+    <div>
+      <h3>违规回放</h3>
+      <p class="drawer-sub" id="replayScope">准备中…</p>
+    </div>
+    <div class="drawer-head-actions">
+      <span class="run-pill" id="runStatusPill" data-status="idle">待开始</span>
+      <button type="button" class="icon-btn" id="btnCloseReplay" aria-label="关闭回放，忽略迟到回包">×</button>
+    </div>
+  </div>
+  <div class="drawer-body">
+    <div id="replayBanner" class="replay-banner" role="alert" aria-live="assertive"></div>
+    <div class="progress-wrap" id="progressWrap" hidden><div class="progress-bar" id="progressBar"></div></div>
+    <div class="replay-summary" id="replaySummary"></div>
+    <div class="replay-results" id="replayResults"></div>
+  </div>
+  <div class="drawer-foot">
+    <span class="ignored-note" id="ignoredNote"></span>
+    <div class="foot-actions">
+      <button type="button" class="btn btn-danger-ghost" id="btnStopReplay" hidden>停止并关闭</button>
+      <button type="button" class="btn btn-primary" id="btnRerunReplay" hidden>重新回放</button>
+      <button type="button" class="btn btn-ghost" id="btnCloseReplayFoot">关闭</button>
+    </div>
+  </div>
+</aside>
+
+<div class="toast-host" id="toastHost" aria-live="polite"></div>
+<script src="app.js"></script>
+</body>
+</html>
