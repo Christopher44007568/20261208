@@ -1,0 +1,18 @@
+{
+  "name": "css-cascade-conflict-checker",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CSS 层叠冲突检查器：Go 本地 API + 零依赖原生前端，展示选择器优先级、层叠层与继承来源",
+  "scripts": {
+    "test": "go test ./...",
+    "test:go": "go test -count=1 ./...",
+    "build": "go build -o cascade-checker .",
+    "start": "go run .",
+    "e2e": "node web/e2e/smoke.cjs"
+  },
+  "engines": {
+    "node": ">=18",
+    "go": ">=1.23"
+  },
+  "license": "MIT"
+}

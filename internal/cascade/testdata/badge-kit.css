@@ -1,0 +1,19 @@
+/*
+  BadgeKit 组件包样式（资源 ID: res-badge-kit）
+  组件资源默认未加载：整张表不参与级联分析，避免对未加载组件产生虚假冲突。
+  用户在资源闸门中标记“组件已加载”后，本表才进入分析并与 base 层页面徽章规则对决。
+*/
+@layer components {
+  /* @id: badge-kit-conflict 组件包外观：层更晚（components > base），覆盖页面徽章 */
+  #stage badge-kit.badge-kit {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #111827;
+    background: #fde68a;
+  }
+}

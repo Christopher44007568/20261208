@@ -1,0 +1,143 @@
+/*
+  CSS 层叠冲突检查器 · 演示场景种子样式
+  层声明顺序：reset < base < components < utilities
+  普通声明：未分层 > 分层；分层内晚声明的层胜出；同层比选择器优先级；再比源码顺序。
+*/
+@layer reset, base, components, utilities;
+
+/* ================= reset 层 ================= */
+@layer reset {
+  /* @id: reset-box */
+  #stage, #stage * { box-sizing: border-box; }
+  /* @id: reset-margin */
+  #stage h1, #stage h2, #stage p, #stage ul { margin: 0; }
+  /* @id: reset-list */
+  #stage ul { list-style: none; padding: 0; }
+  /* @id: reset-button */
+  #stage button { font: inherit; }
+}
+
+/* ================= base 层：变量与继承基线 ================= */
+@layer base {
+  /* @id: base-stage */
+  #stage {
+    --brand: #2563eb;
+    --brand-deep: #1e3a8a;
+    --ink: #1f2937;
+    --muted: #6b7280;
+    --card-bg: #ffffff;
+    font-family: "CascadeSans", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    color: #374151;
+    background: #eef2ff;
+    padding: 24px;
+    border-radius: 20px;
+  }
+  /* @id: base-hero */
+  #stage .hero {
+    background: linear-gradient(135deg, #1d4ed8 0%, #0ea5e9 100%);
+    color: #ffffff;
+    border-radius: 16px;
+    padding: 28px 32px;
+  }
+  /* @id: base-hero-title */
+  #stage .hero__title { font-size: 30px; font-weight: 800; letter-spacing: 0.5px; }
+  /* @id: base-hero-subtitle 不设 color：继承 .hero 的白色（继承来源演示） */
+  #stage .hero__subtitle { font-size: 15px; line-height: 1.7; opacity: 0.92; }
+  /* @id: base-card */
+  #stage .card {
+    background: var(--card-bg);
+    color: #374151;
+    border-radius: 16px;
+    padding: 20px 22px;
+    margin-top: 20px;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+  }
+  /* @id: base-card-tagline 不设 color：继承 .card 的 #374151（继承来源演示） */
+  #stage .card__tagline { font-size: 13px; line-height: 1.6; margin-top: 4px; }
+  /* @id: base-card-price */
+  #stage .card__price { color: var(--brand); font-size: 26px; font-weight: 800; }
+  /* @id: base-card-unit */
+  #stage .card__unit { color: #9ca3af; font-size: 12px; margin-left: 4px; }
+  /* @id: base-card-feature */
+  #stage .card__feature { font-size: 13px; color: #4b5563; padding: 3px 0; }
+  /* @id: base-page-badge 页面侧徽章样式：组件包未加载时无对手 */
+  #stage .card__media badge-kit {
+    color: #0f172a;
+    background: #e2e8f0;
+    border-radius: 999px;
+    padding: 2px 8px;
+    font-size: 11px;
+  }
+  /* @id: base-footer */
+  #stage .stage-footer { margin-top: 18px; font-size: 12px; color: #94a3b8; text-align: center; }
+}
+
+/* ================= components 层 ================= */
+@layer components {
+  /* @id: comp-eyebrow 与 utilities 层的 !important 对决（important 轴） */
+  #stage .card__eyebrow {
+    color: #0d9488;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 2px;
+  }
+  /* @id: comp-card-title 标题颜色三方对决之一：components 层，特异性 1-2-0 */
+  #stage .card .card__title {
+    color: #0f766e;
+    font-family: "CascadeSans", "Songti SC", "SimSun", serif;
+    font-size: 22px;
+    margin: 6px 0 10px;
+  }
+  /* @id: comp-btn 按钮基础样式：与 comp-btn-primary 同层比特异性 */
+  #stage .card__btn {
+    background: #2563eb;
+    color: #ffffff;
+    border: 0;
+    border-radius: 10px;
+    padding: 10px 18px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  /* @id: comp-btn-primary 同层更高特异性 1-3-0：background 由 specificity 决定 */
+  #stage .card .card__btn.btn-primary {
+    background: #1d4ed8;
+  }
+}
+
+/* ================= utilities 层（晚于 components） ================= */
+@layer utilities {
+  /* @id: util-text-danger 单类选择器：靠更晚的层参与标题颜色对决 */
+  .text-danger { color: #dc2626; }
+  /* @id: util-title-danger 与 comp-card-title 同特异性但层更晚 */
+  #stage .card__title.text-danger { color: #dc2626; }
+  /* @id: util-title-font 字体族同层竞争者：层更晚，默认字体资源未加载时被闸门抑制 */
+  #stage .card__title {
+    font-family: "CascadeSans", "PingFang SC", "Microsoft YaHei", sans-serif;
+  }
+  /* @id: util-price-warm 层更晚：压过 base 的价格颜色（layer 轴） */
+  #stage .card__price { color: #b45309; }
+  /* @id: util-eyebrow-important !important 覆盖：important 轴演示 */
+  #stage .card__eyebrow { color: #7c3aed !important; }
+}
+
+/* ================= 未分层热修复（普通声明优先于所有分层普通声明） ================= */
+/* @id: hotfix-title-color 线上紧急覆盖：默认标题最终颜色由它决定（layer 轴） */
+#stage .card .card__title {
+  color: #b91c1c;
+}
+
+/* ================= 字体：CascadeSans 文件默认未加载 ================= */
+/* @id: font-face-cascade */
+@font-face {
+  font-family: "CascadeSans";
+  src: local("CascadeSans"), url("/api/assets/CascadeSans.woff2") format("woff2");
+  font-display: swap;
+}
+
+/* ================= 隐藏草稿：隐藏元素的竞争样式不得产生冲突报告 ================= */
+/* @id: hidden-draft-display */
+#stage .card__draft { display: none; }
+/* @id: hidden-draft-color-a */
+#stage .card__draft { color: #7c3aed; }
+/* @id: hidden-draft-color-b 与上一条同选择器，源码顺序后者胜；节点隐藏，整组跳过 */
+#stage .card.card__draft { color: #111827; }

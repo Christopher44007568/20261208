@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CSS 层叠冲突检查器</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234f8cff'/%3E%3Ctext x='16' y='23' font-size='18' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='bold'%3E%E5%B1%82%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body class="app-body">
+<div class="app-shell">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">层</span>
+      <div class="brand-text">
+        <h1>CSS 层叠冲突检查器</h1>
+        <p class="brand-sub">选择器优先级 · 层叠层 · 继承来源 · 本地 Go API 差异定位</p>
+      </div>
+    </div>
+    <div class="topbar-stats" data-testid="overview">
+      <span class="stat"><b id="conflict-count" data-testid="conflict-count">0</b> 活跃冲突</span>
+      <span class="stat"><b id="suppressed-count" data-testid="suppressed-count">0</b> 资源待处理</span>
+      <span class="stat"><b id="affected-count" data-testid="affected-count">0</b> 受影响元素</span>
+      <span class="stat cache" id="cache-status" data-testid="cache-status">诊断缓存 命中 0 / 未命中 0 · 条目 0</span>
+      <span class="stat measure" data-testid="measure-box">测量 #<b id="measure-epoch" data-testid="measure-epoch">1</b> · <b id="measure-ms" data-testid="measure-ms">–</b> ms</span>
+    </div>
+    <div class="topbar-actions">
+      <button id="btn-background" data-testid="background-event" class="btn btn-warn" type="button">模拟后台变化</button>
+      <button id="btn-reset" data-testid="reset-styles" class="btn btn-primary" type="button">恢复原始样式</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <aside class="panel panel-left">
+      <section class="card-panel">
+        <div class="panel-head">
+          <h2>规则编辑器</h2>
+          <span class="hint">修改规则后应用，重新计算受影响元素</span>
+        </div>
+        <textarea id="css-editor" data-testid="css-editor" spellcheck="false" class="css-editor"
+          aria-label="CSS 规则编辑区" placeholder="在此编辑 CSS 规则…"></textarea>
+        <div class="editor-actions">
+          <button id="btn-apply" data-testid="apply-rules" class="btn btn-primary" type="button">应用修改 · 重新计算</button>
+          <button id="btn-preset-hotfix" data-testid="preset-remove-hotfix" class="btn btn-ghost" type="button">预设：停用未分层热修复</button>
+        </div>
+        <div id="editor-status" class="editor-status" data-testid="editor-status">原始样式已载入</div>
+      </section>
+
+      <section class="card-panel">
+        <div class="panel-head">
+          <h2>资源闸门</h2>
+          <span class="hint">未加载字体 / 组件不产生虚报</span>
+        </div>
+        <div id="resource-list" data-testid="resource-list" class="resource-list"></div>
+      </section>
+
+      <section class="card-panel tree-panel">
+        <div class="panel-head">
+          <h2>元素树</h2>
+          <span class="hint">选中元素变化会重启测量</span>
+        </div>
+        <div id="element-tree" data-testid="element-tree" class="element-tree"></div>
+      </section>
+    </aside>
+
+    <section class="panel panel-center">
+      <div class="panel-head preview-head">
+        <h2>实时预览 <span class="preview-selected" id="preview-selected-label" data-testid="preview-selected">—</span></h2>
+        <div class="preview-legend">
+          <span><i class="dot dot-selected"></i>选中</span>
+          <span><i class="dot dot-affected"></i>受影响</span>
+          <span><i class="dot dot-boundary"></i>依赖边界</span>
+          <span><i class="dot dot-hidden"></i>隐藏跳过</span>
+        </div>
+      </div>
+      <div id="preview-scroll" class="preview-scroll">
+        <div id="preview-mount" data-testid="preview" class="preview-mount"></div>
+      </div>
+      <div id="toast" class="toast" data-testid="toast" role="status" hidden></div>
+    </section>
+
+    <aside class="panel panel-right">
+      <nav class="tabs" role="tablist">
+        <button class="tab is-active" data-tab="conflicts" data-testid="tab-conflicts" type="button">冲突列表<em id="tab-conflicts-count"></em></button>
+        <button class="tab" data-tab="chain" data-testid="tab-chain" type="button">层叠链</button>
+        <button class="tab" data-tab="inherit" data-testid="tab-inherit" type="button">继承来源</button>
+        <button class="tab" data-tab="affected" data-testid="tab-affected" type="button">受影响元素<em id="tab-affected-count"></em></button>
+        <button class="tab" data-tab="boundary" data-testid="tab-boundary" type="button">依赖边界</button>
+      </nav>
+      <div class="tab-body">
+        <section data-panel="conflicts" class="tab-panel is-active" data-testid="panel-conflicts">
+          <div id="conflict-list" class="conflict-list"></div>
+        </section>
+        <section data-panel="chain" class="tab-panel" data-testid="panel-chain" hidden>
+          <div class="chain-head">
+            <div id="chain-element" class="chain-element" data-testid="chain-element"></div>
+            <select id="property-select" data-testid="property-select" class="property-select" aria-label="选择属性"></select>
+          </div>
+          <div id="chain-list" class="chain-list" data-testid="chain-list"></div>
+        </section>
+        <section data-panel="inherit" class="tab-panel" data-testid="panel-inherit" hidden>
+          <div id="inherit-view" data-testid="inherit-view"></div>
+        </section>
+        <section data-panel="affected" class="tab-panel" data-testid="panel-affected" hidden>
+          <div id="affected-list" class="affected-list"></div>
+        </section>
+        <section data-panel="boundary" class="tab-panel" data-testid="panel-boundary" hidden>
+          <div id="boundary-view" data-testid="boundary-view"></div>
+        </section>
+      </div>
+      <section class="skipped-strip">
+        <h3>已跳过 / 资源待处理（不产生虚假冲突）</h3>
+        <div id="skipped-list" data-testid="skipped-list" class="skipped-list"></div>
+        <div id="suppressed-list" data-testid="suppressed-list" class="suppressed-list"></div>
+      </section>
+    </aside>
+  </main>
+  <footer class="app-footer">Go 标准库本地 API · 零外部依赖 · 规则与资源状态仅在本机计算 · 默认地址 http://127.0.0.1:18045</footer>
+</div>
+<script src="/app.js" defer></script>
+</body>
+</html>
