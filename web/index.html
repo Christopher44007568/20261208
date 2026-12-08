@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>剪贴板能力降级器演示</title>
+		<link rel="stylesheet" href="./styles.css" />
+	</head>
+	<body>
+		<main class="demo">
+			<h1>剪贴板能力降级器</h1>
+			<p>点击复制按钮，观察异步 Clipboard API、权限拒绝、只读页面与旧浏览器回退行为。</p>
+
+			<label class="demo__field">
+				待复制内容
+				<input id="content" value="https://example.com/share/42" />
+			</label>
+
+			<button type="button" id="copy-button" data-copy="">复制链接</button>
+
+			<div id="clipboard-fallback" aria-live="polite"></div>
+
+			<section class="demo__log">
+				<h2>写入记录（格式 / 来源）</h2>
+				<ul id="write-log"></ul>
+			</section>
+		</main>
+
+		<script type="module" src="./js/demo.js"></script>
+	</body>
+</html>

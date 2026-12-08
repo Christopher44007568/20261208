@@ -1,0 +1,63 @@
+:root {
+	color-scheme: light dark;
+	font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+body {
+	margin: 0;
+	padding: 2rem;
+}
+
+.demo {
+	max-width: 42rem;
+	margin: 0 auto;
+	display: grid;
+	gap: 1rem;
+}
+
+.demo__field {
+	display: grid;
+	gap: 0.25rem;
+}
+
+.demo__field input {
+	padding: 0.5rem;
+	font: inherit;
+}
+
+#copy-button {
+	justify-self: start;
+	padding: 0.5rem 1rem;
+	font: inherit;
+	cursor: pointer;
+}
+
+.clipboard-fallback {
+	border: 1px solid AccentColor;
+	border-radius: 8px;
+	padding: 1rem;
+	display: grid;
+	gap: 0.5rem;
+}
+
+.clipboard-fallback[hidden] {
+	display: none;
+}
+
+.clipboard-fallback__text {
+	width: 100%;
+	min-height: 5rem;
+	font: inherit;
+}
+
+.clipboard-fallback__status[data-status='error'] {
+	color: #c0392b;
+}
+
+.clipboard-fallback__status[data-status='success'] {
+	color: #1e7e34;
+}
+
+.clipboard-fallback__close {
+	justify-self: end;
+}

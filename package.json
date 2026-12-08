@@ -1,0 +1,10 @@
+{
+  "name": "clipboard-fallback",
+  "version": "1.0.0",
+  "description": "Clipboard capability fallback with manual copy, checkpoints and versioned Go API",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "node --test web/test/*.test.js"
+  }
+}
