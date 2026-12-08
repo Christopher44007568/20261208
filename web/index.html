@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>TraceDeck · 交互轨迹重放台</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23171d19'/%3E%3Cpath d='M18 32h28M32 18v28' stroke='%23cced67' stroke-width='4'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="page-noise" aria-hidden="true"></div>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">TD</span>
+      <span class="brand-word">TRACE<span>DECK</span></span>
+      <span class="brand-sub">交互轨迹重放台</span>
+    </div>
+    <div class="top-status" aria-label="运行状态">
+      <span class="status-pill"><i class="dot dot-live"></i>本地沙箱</span>
+      <span class="status-pill" id="api-status"><i class="dot"></i>接口桩连接中</span>
+    </div>
+    <div class="top-actions">
+      <button class="text-button" id="reset-demo" type="button">重置演示</button>
+      <button class="round-button" id="open-guide" type="button" aria-label="查看使用说明" title="使用说明">?</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <aside class="panel track-panel" aria-label="轨迹录制与检查点">
+      <div class="panel-heading">
+        <div>
+          <p class="eyebrow">01 / CAPTURE</p>
+          <h2>录制轨迹</h2>
+        </div>
+        <span class="record-state is-idle" id="record-state">待机</span>
+      </div>
+
+      <section class="record-console" aria-labelledby="record-console-title">
+        <div class="console-top">
+          <span id="record-console-title">当前分支</span>
+          <strong id="active-trace-id">TR-待创建</strong>
+        </div>
+        <div class="metric-row">
+          <div class="metric">
+            <span>事件</span>
+            <strong id="event-count">0</strong>
+          </div>
+          <div class="metric">
+            <span>检查点</span>
+            <strong id="checkpoint-count">0</strong>
+          </div>
+          <div class="metric">
+            <span>目标版本</span>
+            <strong id="record-version">v1</strong>
+          </div>
+        </div>
+        <div class="record-buttons">
+          <button class="button button-record" id="start-recording" type="button">
+            <span class="button-icon" aria-hidden="true"></span>
+            <span>开始录制</span>
+          </button>
+          <button class="button button-quiet" id="stop-recording" type="button" disabled>
+            停止录制
+          </button>
+        </div>
+        <p class="console-hint" id="recording-hint">在右侧演示页操作，轨迹会实时写入时间线。</p>
+      </section>
+
+      <section class="timeline-section" aria-labelledby="timeline-title">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">TIMELINE</p>
+            <h3 id="timeline-title">事件时间线</h3>
+          </div>
+          <span class="micro-label">任一行均可续录</span>
+        </div>
+        <div class="event-legend" aria-label="可录事件类型">
+          <span><i class="legend-pointer"></i>指针</span>
+          <span><i class="legend-key"></i>键盘</span>
+          <span><i class="legend-scroll"></i>滚动</span>
+          <span><i class="legend-overlay"></i>弹层</span>
+        </div>
+        <ol class="event-list" id="event-list" aria-live="polite">
+          <li class="empty-state" id="event-empty">
+            <span class="empty-glyph" aria-hidden="true">↳</span>
+            <p>还没有轨迹事件</p>
+            <small>点击“开始录制”，然后在演示页移动、输入或打开弹层。</small>
+          </li>
+        </ol>
+      </section>
+
+      <section class="checkpoint-section" aria-labelledby="checkpoint-title">
+        <div class="section-head compact">
+          <div>
+            <p class="eyebrow">CHECKPOINTS</p>
+            <h3 id="checkpoint-title">检查点</h3>
+          </div>
+          <span class="counter-chip" id="checkpoint-count-chip">0 个</span>
+        </div>
+        <div class="checkpoint-list" id="checkpoint-list">
+          <p class="muted-line">录制开始后自动创建 CP-000。</p>
+        </div>
+      </section>
+
+      <section class="history-section" aria-labelledby="history-title">
+        <div class="section-head compact">
+          <div>
+            <p class="eyebrow">ARCHIVE</p>
+            <h3 id="history-title">历史轨迹</h3>
+          </div>
+          <button class="mini-button" id="clear-history" type="button">清空</button>
+        </div>
+        <div class="history-list" id="history-list">
+          <p class="muted-line">从检查点继续后，旧轨迹会归档到这里。</p>
+        </div>
+      </section>
+    </aside>
+
+    <section class="stage-column" aria-label="交互演示场景">
+      <div class="stage-heading">
+        <div class="stage-title-wrap">
+          <p class="eyebrow">02 / LIVE SURFACE</p>
+          <h1>订单确认工作台</h1>
+          <p class="stage-copy">每一次指针、键盘、滚动与弹层变化，都在这里被观察。</p>
+        </div>
+        <div class="version-cluster">
+          <div class="version-badge">
+            <span>目标版本</span>
+            <strong id="scene-version-badge">v1</strong>
+          </div>
+          <button class="button button-small" id="shift-layout" type="button">扰动布局</button>
+          <button class="button button-small" id="mutate-target" type="button">替换目标节点</button>
+        </div>
+      </div>
+
+      <div class="stage-frame">
+        <div class="stage-toolbar">
+          <div class="surface-state">
+            <span class="recording-lamp" id="recording-lamp" aria-hidden="true"></span>
+            <span id="surface-state-text">现场空闲 · 可自由操作</span>
+          </div>
+          <div class="scroll-readout">
+            <span>滚动</span>
+            <strong id="scroll-readout">0 px</strong>
+          </div>
+          <span class="safe-stamp">NO REAL SUBMIT ON REPLAY</span>
+        </div>
+
+        <div class="board-scroll" id="board-scroll" tabindex="0" aria-label="订单确认可滚动工作区">
+          <div class="board-surface">
+            <div class="board-meta">
+              <div>
+                <span class="board-kicker">WORK ORDER / 2046</span>
+                <h2>确认订单详情</h2>
+              </div>
+              <div class="order-code">
+                <span>待确认</span>
+                <strong>#A-2046</strong>
+              </div>
+            </div>
+
+            <div class="target-note">
+              <span class="target-note-icon" aria-hidden="true">⌖</span>
+              <p>目标按稳定 ID 与语义键绑定。布局变化后，重放会重新寻找节点。</p>
+            </div>
+
+            <form id="order-form" class="order-form" autocomplete="off" novalidate>
+              <div class="field-grid">
+                <label class="field field-wide" data-target-id="customer-name" data-semantic-key="customer-name" data-target-version="1" data-label="客户姓名">
+                  <span class="field-label">客户姓名 <em>text</em></span>
+                  <input id="customer-name" name="customerName" type="text" placeholder="例如：林小满" value="">
+                </label>
+
+                <label class="field field-wide" data-target-id="order-note" data-semantic-key="order-note" data-target-version="1" data-label="订单备注">
+                  <span class="field-label">订单备注 <em>multiline</em></span>
+                  <textarea id="order-note" name="orderNote" rows="3" placeholder="包装或配送备注…"></textarea>
+                </label>
+
+                <label class="check-field" data-target-id="gift-wrap" data-semantic-key="gift-wrap" data-target-version="1" data-label="礼品包装">
+                  <input id="gift-wrap" name="giftWrap" type="checkbox">
+                  <span class="check-box" aria-hidden="true">✓</span>
+                  <span>
+                    <strong>礼品包装</strong>
+                    <small>使用再生纸与棉绳</small>
+                  </span>
+                </label>
+
+                <label class="field field-sensitive" data-target-id="card-secret" data-semantic-key="card-secret" data-target-version="1" data-label="支付口令" data-sensitive="true">
+                  <span class="field-label">
+                    支付口令
+                    <em class="sensitive-tag"><span aria-hidden="true">▣</span> 不录制</em>
+                  </span>
+                  <input id="card-secret" name="cardSecret" type="password" placeholder="仅用于本次演示" data-sensitive="true">
+                  <span class="field-footnote">键入内容不会进入时间线、检查点或历史。</span>
+                </label>
+              </div>
+
+              <div class="summary-card">
+                <div class="summary-lines">
+                  <div><span>商品小计</span><strong>¥ 268.00</strong></div>
+                  <div><span>环保包装</span><strong id="gift-price">¥ 0.00</strong></div>
+                  <div class="summary-total"><span>应付合计</span><strong>¥ 268.00</strong></div>
+                </div>
+                <div class="summary-actions">
+                  <button class="button button-offer" id="offer-button" data-target-id="offer-button" data-semantic-key="offer-button" data-target-version="1" data-label="查看优惠" type="button">
+                    <span aria-hidden="true">✦</span> 查看优惠
+                  </button>
+                  <button class="submit-button" id="submit-order" data-target-id="submit-order" data-semantic-key="submit-order" data-target-version="1" data-label="提交订单" type="submit">
+                    <span>提交订单</span>
+                    <small>演示动作</small>
+                  </button>
+                </div>
+              </div>
+            </form>
+
+            <div class="submission-meter">
+              <div>
+                <span class="meter-label">真实提交计数</span>
+                <strong id="submitted-count">0</strong>
+              </div>
+              <p>重放只呈现视觉效果，绝不调用表单提交或原生 <code>click()</code>。</p>
+            </div>
+          </div>
+
+          <div class="replay-cursor" id="replay-cursor" aria-hidden="true">
+            <span></span>
+          </div>
+        </div>
+
+        <div class="offer-overlay" id="offer-overlay" aria-hidden="true">
+          <button class="overlay-backdrop" id="close-offer-backdrop" type="button" aria-label="关闭优惠弹层"></button>
+          <section class="offer-modal" role="dialog" aria-modal="true" aria-labelledby="offer-title">
+            <div class="offer-modal-head">
+              <span class="offer-seal" aria-hidden="true">15%</span>
+              <button class="close-button" id="close-offer" type="button" aria-label="关闭优惠弹层">×</button>
+            </div>
+            <p class="eyebrow">OVERLAY / 弹层变化</p>
+            <h2 id="offer-title">春日回赠</h2>
+            <p class="offer-copy">本单可享受 15% 回赠。弹层的每次开启与关闭都会成为可重放事件。</p>
+            <div class="offer-code-row">
+              <code>SPRING-15</code>
+              <span>无需复制</span>
+            </div>
+            <button class="button button-primary" id="accept-offer" type="button">收下回赠</button>
+          </section>
+        </div>
+
+        <div class="surface-toast" id="surface-toast" role="status" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <aside class="panel replay-panel" aria-label="重放控制与检视">
+      <div class="panel-heading">
+        <div>
+          <p class="eyebrow">03 / REPLAY</p>
+          <h2>安全重放台</h2>
+        </div>
+        <span class="record-state is-idle" id="replay-state">待命</span>
+      </div>
+
+      <section class="node-card" aria-labelledby="node-title">
+        <div class="node-top">
+          <span id="node-title">当前节点</span>
+          <strong id="replay-node">NODE --</strong>
+        </div>
+        <div class="node-track" aria-hidden="true">
+          <span id="node-progress"></span>
+        </div>
+        <div class="node-detail">
+          <span id="node-type">尚未载入事件</span>
+          <small id="node-time">—</small>
+        </div>
+        <p class="node-message" id="node-message">选择一个检查点或直接播放整条轨迹。</p>
+      </section>
+
+      <section class="transport" aria-labelledby="transport-title">
+        <div class="section-head compact">
+          <div>
+            <p class="eyebrow">TRANSPORT</p>
+            <h3 id="transport-title">播放控制</h3>
+          </div>
+          <label class="speed-control">速度
+            <select id="replay-speed" aria-label="重放速度">
+              <option value="0.5">0.5×</option>
+              <option value="1" selected>1×</option>
+              <option value="1.5">1.5×</option>
+              <option value="2">2×</option>
+            </select>
+          </label>
+        </div>
+        <div class="transport-main">
+          <button class="button button-play" id="play-replay" type="button">
+            <span aria-hidden="true">▶</span> 播放重放
+          </button>
+          <button class="icon-button" id="pause-replay" type="button" aria-label="暂停重放" title="暂停">Ⅱ</button>
+          <button class="icon-button" id="step-replay" type="button" aria-label="单步执行" title="单步">▸|</button>
+          <button class="icon-button is-stop" id="stop-replay" type="button" aria-label="停止重放" title="停止">■</button>
+        </div>
+        <div class="transport-range">
+          <input id="replay-range" type="range" min="0" max="0" value="0" aria-label="重放进度">
+          <span id="replay-position">0 / 0</span>
+        </div>
+        <div class="playback-caption">
+          <span id="playback-caption">重放开始后将锁定真实提交。</span>
+          <span class="sandbox-badge">SANDBOX</span>
+        </div>
+      </section>
+
+      <section class="inspector" aria-labelledby="inspector-title">
+        <div class="section-head compact">
+          <div>
+            <p class="eyebrow">INSPECT</p>
+            <h3 id="inspector-title">节点检视</h3>
+          </div>
+          <span class="target-version-chip" id="inspector-version">v1</span>
+        </div>
+        <dl class="inspect-list">
+          <div>
+            <dt>目标绑定</dt>
+            <dd id="inspect-target">—</dd>
+          </div>
+          <div>
+            <dt>解析策略</dt>
+            <dd id="inspect-binding">—</dd>
+          </div>
+          <div>
+            <dt>重新绑定</dt>
+            <dd><strong id="rebind-count">0</strong> 次</dd>
+          </div>
+          <div>
+            <dt>拦截提交</dt>
+            <dd><strong id="blocked-count">0</strong> 次</dd>
+          </div>
+        </dl>
+        <div class="sensitive-guard">
+          <span aria-hidden="true">▣</span>
+          <p><strong>敏感内容脱敏</strong><br>口令类输入只记录“已输入”，不记录按键与值。</p>
+        </div>
+      </section>
+
+      <section class="stop-card is-idle" id="stop-card" aria-live="assertive">
+        <div class="stop-indicator" aria-hidden="true"></div>
+        <div>
+          <span class="eyebrow">STOP NODE</span>
+          <strong id="stop-node">未发生异常</strong>
+          <p id="stop-reason">异常分支会在这里留下明确停点。</p>
+        </div>
+      </section>
+
+      <section class="runtime-card" aria-labelledby="runtime-title">
+        <div class="section-head compact">
+          <div>
+            <p class="eyebrow">RUNTIME</p>
+            <h3 id="runtime-title">资源状态</h3>
+          </div>
+          <span class="counter-chip" id="runtime-state">空闲</span>
+        </div>
+        <div class="runtime-grid">
+          <div><span>监听器</span><strong id="listener-count">0</strong></div>
+          <div><span>计时器</span><strong id="timer-count">0</strong></div>
+          <div><span>录像模式</span><strong id="capture-mode">OFF</strong></div>
+          <div><span>重放模式</span><strong id="replay-mode">OFF</strong></div>
+        </div>
+        <button class="diagnostic-button" id="inject-failure" type="button">注入异常分支（验证停点）</button>
+      </section>
+    </aside>
+  </main>
+
+  <dialog class="guide-dialog" id="guide-dialog">
+    <button class="close-button guide-close" id="close-guide" type="button" aria-label="关闭说明">×</button>
+    <p class="eyebrow">TRACE PROTOCOL</p>
+    <h2>从现场到节点，再安全回放</h2>
+    <div class="guide-grid">
+      <article>
+        <span>01</span>
+        <h3>录制现场</h3>
+        <p>指针、键盘、滚动与弹层变化都会记录目标 ID、目标版本与检查点状态。</p>
+      </article>
+      <article>
+        <span>02</span>
+        <h3>任意分叉</h3>
+        <p>时间线任一行或已有检查点都可续录。旧轨迹进入历史，新分支带父节点信息。</p>
+      </article>
+      <article>
+        <span>03</span>
+        <h3>目标重绑</h3>
+        <p>布局或节点被替换后，重放先按稳定 ID、再按语义键找到新目标。</p>
+      </article>
+      <article>
+        <span>04</span>
+        <h3>显式停点</h3>
+        <p>任一事件分支异常都会停止并标出 NODE 编号；停止会释放全部监听与计时器。</p>
+      </article>
+    </div>
+    <button class="button button-primary guide-confirm" id="confirm-guide" type="button">开始操作</button>
+  </dialog>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
