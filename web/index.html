@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<title>本地存储能力实验台 · IndexedDB / localStorage / 内存回退</title>
+	<link rel="icon" type="image/svg+xml" href="favicon.svg" />
+	<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+	<header class="topbar">
+		<div class="topbar-inner">
+			<div class="brand">
+				<div class="brand-mark" aria-hidden="true">
+					<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+						<ellipse cx="12" cy="5" rx="8" ry="3" />
+						<path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5" />
+						<path d="M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6" />
+					</svg>
+				</div>
+				<div>
+					<h1>本地存储能力实验台</h1>
+					<p>IndexedDB · localStorage · 内存回退 ｜ Go 超时重发模拟接口 ｜ 降级差异定位</p>
+				</div>
+			</div>
+			<div class="status-pills" id="status-pills" aria-live="polite">
+				<span class="pill pill-muted" id="pill-server">Go 模拟接口：未连接</span>
+				<span class="pill pill-muted" id="pill-caps">能力检测中…</span>
+				<span class="pill pill-accent" id="pill-engine">引擎：—</span>
+				<span class="pill pill-warn" id="pill-scenario">故障场景：正常</span>
+			</div>
+		</div>
+		<nav class="tabnav" role="tablist" aria-label="实验台分区">
+			<button class="tab active" role="tab" aria-selected="true" data-tab="draft" id="tab-btn-draft">① 草稿存储台</button>
+			<button class="tab" role="tab" aria-selected="false" data-tab="experiment" id="tab-btn-experiment">② 存储降级实验（Go 模拟）</button>
+		</nav>
+	</header>
+
+	<main class="container">
+		<!-- ===================== 草稿存储台 ===================== -->
+		<section class="tab-panel active" id="tab-draft" role="tabpanel" aria-labelledby="tab-btn-draft">
+			<div class="grid">
+				<article class="card span-7">
+					<header class="card-head">
+						<h2>当前草稿</h2>
+						<span class="hint">编辑只先进入内存工作副本；保存收到确认后才标记持久化</span>
+					</header>
+					<div class="field">
+						<label for="draft-title">草稿标题</label>
+						<input id="draft-title" type="text" maxlength="200" placeholder="输入标题…" autocomplete="off" />
+					</div>
+					<div class="field">
+						<label for="draft-body">正文内容</label>
+						<textarea id="draft-body" rows="7" placeholder="在这里书写草稿。容量不足或隐私模式下写入会失败，但内容始终保留在当前页面内存中并可导出。"></textarea>
+					</div>
+					<div class="field">
+						<label for="draft-note">实验备注</label>
+						<input id="draft-note" type="text" maxlength="500" placeholder="例如：模拟配额故障后的观察记录" autocomplete="off" />
+					</div>
+					<div class="actions">
+						<button class="btn btn-primary" id="btn-save">保存到当前引擎</button>
+						<button class="btn" id="btn-export">导出草稿（JSON）</button>
+						<button class="btn" id="btn-import">导入草稿</button>
+						<input type="file" id="import-file" accept="application/json,.json" hidden />
+						<span class="save-result" id="save-result" role="status"></span>
+					</div>
+				</article>
+
+				<article class="card span-5">
+					<header class="card-head">
+						<h2>存储引擎切换</h2>
+						<span class="hint">切换前可导出；草稿工作副本不会因切换被清空</span>
+					</header>
+					<div class="engine-list" id="engine-list" role="radiogroup" aria-label="存储引擎"></div>
+					<div class="field">
+						<label>故障注入场景（模拟浏览器环境）</label>
+						<div class="segmented" id="scenario-control" role="group" aria-label="故障场景">
+							<button type="button" class="seg active" data-scenario="healthy">正常</button>
+							<button type="button" class="seg" data-scenario="quota">容量不足</button>
+							<button type="button" class="seg" data-scenario="privacy">隐私模式禁用</button>
+						</div>
+						<p class="fineprint" id="caps-line"></p>
+					</div>
+				</article>
+
+				<article class="card span-7">
+					<header class="card-head">
+						<h2>刷新前安全检查</h2>
+						<span class="hint">明确列出哪些内容只存在内存；刷新提示不伪装持久成功</span>
+					</header>
+					<div class="refresh-summary" id="refresh-summary">尚未检查。</div>
+					<ul class="unit-list" id="unit-list"></ul>
+					<div class="actions">
+						<button class="btn" id="btn-plan-refresh">重新检查</button>
+						<button class="btn" id="btn-sim-refresh">模拟刷新（不离开页面）</button>
+						<button class="btn btn-danger-ghost" id="btn-real-refresh">立即刷新页面</button>
+					</div>
+					<pre class="report" id="refresh-report" hidden></pre>
+					<p class="fineprint">页面已注册 <code>beforeunload</code>：存在仅内存/失败项时，关闭或刷新浏览器会弹出离开确认。</p>
+				</article>
+
+				<article class="card span-5">
+					<header class="card-head">
+						<h2>存储恢复后的迁移</h2>
+						<span class="hint">只迁移已确认（durable）内容</span>
+					</header>
+					<div class="field">
+						<label for="migrate-target">迁移目标引擎</label>
+						<select id="migrate-target"></select>
+					</div>
+					<div class="actions">
+						<button class="btn btn-primary" id="btn-migrate">迁移已确认内容</button>
+					</div>
+					<pre class="report" id="migrate-report" hidden></pre>
+				</article>
+
+				<article class="card span-12">
+					<header class="card-head">
+						<h2>操作日志</h2>
+						<span class="hint">保存回执、故障、切换、导出与迁移事件</span>
+					</header>
+					<pre class="console" id="event-log" aria-live="polite"></pre>
+				</article>
+			</div>
+		</section>
+
+		<!-- ===================== 降级实验 ===================== -->
+		<section class="tab-panel" id="tab-experiment" role="tabpanel" aria-labelledby="tab-btn-experiment" hidden>
+			<div class="grid">
+				<article class="card span-12">
+					<header class="card-head">
+						<h2>Go 模拟接口：超时 · 重发 · 故障注入</h2>
+						<span class="hint">默认同源（由 <code>go run ./cmd/server</code> 托管本页）；也可填写独立地址</span>
+					</header>
+					<div class="api-row">
+						<div class="field grow">
+							<label for="api-base">API Base URL</label>
+							<input id="api-base" type="text" placeholder="留空表示同源，例如 http://127.0.0.1:8080" />
+						</div>
+						<button class="btn btn-primary" id="btn-connect">连接 / 健康检查</button>
+						<span class="api-status" id="api-status">未连接</span>
+					</div>
+					<div class="fault-grid">
+						<div class="field">
+							<label for="fault-mode">故障模式</label>
+							<select id="fault-mode">
+								<option value="ok">ok（正常）</option>
+								<option value="timeout-once">timeout-once（首次慢响应，写入已落库）</option>
+								<option value="timeout-always">timeout-always（持续超时）</option>
+								<option value="flaky-503">flaky-503（前 N 次 503）</option>
+								<option value="quota">quota（507 容量不足）</option>
+								<option value="privacy">privacy（503 隐私禁用）</option>
+								<option value="error">error（500）</option>
+							</select>
+						</div>
+						<div class="field narrow">
+							<label for="fault-delay">延迟 ms</label>
+							<input id="fault-delay" type="number" min="0" step="100" value="900" />
+						</div>
+						<div class="field narrow">
+							<label for="fault-attempts">前 N 次失败</label>
+							<input id="fault-attempts" type="number" min="0" step="1" value="1" />
+						</div>
+						<div class="field grow">
+							<label for="fault-key">作用 Key（留空=全局）</label>
+							<input id="fault-key" type="text" placeholder="例如 exp:timeout-resend" />
+						</div>
+						<div class="field actions-end">
+							<button class="btn" id="btn-fault-apply">注入规则</button>
+							<button class="btn" id="btn-fault-clear">清除故障</button>
+							<button class="btn btn-danger-ghost" id="btn-server-reset">重置服务端数据</button>
+						</div>
+					</div>
+					<div class="actions">
+						<button class="btn btn-accent" id="btn-preset-script">▶ 加载超时重发剧本并运行实验</button>
+						<span class="fineprint">剧本：4 个预期成功（含 2 个客户端重发恢复）+ 3 个预期失败（配额 / 隐私 / 持续超时但已落库）</span>
+					</div>
+				</article>
+
+				<article class="card span-12">
+					<header class="card-head">
+						<h2>降级实验步骤</h2>
+						<div class="summary-chips" id="exp-summary"></div>
+					</header>
+					<div class="actions">
+						<button class="btn btn-primary" id="btn-run">运行实验（所有待执行项）</button>
+						<button class="btn" id="btn-retry-failed">重试失败项（保留故障，成功项不重跑）</button>
+						<button class="btn btn-accent" id="btn-retry-recovered">清除故障后重试失败项（模拟存储恢复）</button>
+						<button class="btn btn-danger-ghost" id="btn-reset-run">重置实验</button>
+					</div>
+					<div class="lists-two">
+						<section class="result-col">
+							<h3 class="col-title ok">成功项 <span id="success-count" class="count">0</span></h3>
+							<ul class="step-list" id="success-list"><li class="empty">暂无成功项</li></ul>
+						</section>
+						<section class="result-col">
+							<h3 class="col-title bad">失败项 <span id="failed-count" class="count">0</span></h3>
+							<ul class="step-list" id="failed-list"><li class="empty">暂无失败项</li></ul>
+						</section>
+					</div>
+					<h3 class="subhead">客户端 HTTP 尝试轨迹</h3>
+					<pre class="console console-sm" id="attempt-log" aria-live="polite"></pre>
+				</article>
+
+				<article class="card span-7">
+					<header class="card-head">
+						<h2>差异定位：客户端视图 × 服务端真相</h2>
+						<span class="hint">用 <code>/api/sim/state</code> 对照，识别“客户端判失败但服务端已落库”</span>
+					</header>
+					<div class="table-wrap">
+						<table class="diff-table" id="diff-table">
+							<thead>
+								<tr><th>步骤</th><th>客户端</th><th>HTTP 尝试</th><th>服务端</th><th>判定</th></tr>
+							</thead>
+							<tbody id="diff-body">
+								<tr><td colspan="5" class="empty">运行实验后生成差异对照</td></tr>
+							</tbody>
+						</table>
+					</div>
+					<div class="actions">
+						<button class="btn" id="btn-refresh-diff">刷新服务端状态与差异</button>
+						<span class="diff-summary" id="diff-summary"></span>
+					</div>
+				</article>
+
+				<article class="card span-5">
+					<header class="card-head">
+						<h2>Go 服务端状态</h2>
+						<span class="hint">权威 items 与逐次请求日志</span>
+					</header>
+					<div class="server-state" id="server-state"></div>
+					<pre class="console console-sm" id="server-log"></pre>
+				</article>
+			</div>
+		</section>
+	</main>
+
+	<div class="modal-overlay" id="switch-modal" hidden>
+		<div class="modal" role="dialog" aria-modal="true" aria-labelledby="switch-title">
+			<h3 id="switch-title">切换存储引擎</h3>
+			<p id="switch-body"></p>
+			<ul class="switch-risk" id="switch-risk"></ul>
+			<p class="fineprint">当前草稿始终保留在页面内存工作副本中；切换引擎不会删除它。建议先导出备份，再切换到回退存储。</p>
+			<div class="actions modal-actions">
+				<button class="btn" id="modal-export">先导出草稿</button>
+				<button class="btn" id="modal-cancel">取消</button>
+				<button class="btn btn-primary" id="modal-confirm">确认切换</button>
+			</div>
+		</div>
+	</div>
+
+	<div class="toast-region" id="toast-region" aria-live="polite"></div>
+
+	<footer class="footer">
+		<span>storage-capability-bench · 零依赖前端 + Go 标准库模拟接口</span>
+		<span>测试：<code>go test ./...</code> ／ <code>npm test</code></span>
+	</footer>
+
+	<script type="module" src="js/app.js"></script>
+</body>
+</html>

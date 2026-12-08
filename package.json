@@ -1,0 +1,12 @@
+{
+  "name": "storage-capability-bench",
+  "version": "1.0.0",
+  "description": "本地存储能力实验台：IndexedDB / localStorage / 内存回退切换，Go 超时重发模拟接口与降级实验",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "node --test web/test/*.test.js",
+    "serve": "go run ./cmd/server -addr :8080 -web ./web",
+    "serve:8123": "go run ./cmd/server -addr 127.0.0.1:8123 -web ./web"
+  }
+}
