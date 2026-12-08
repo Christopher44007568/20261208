@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>跨 iframe 剪贴板协商器 · Clipboard Negotiator</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">CB</div>
+        <div>
+          <h1>跨 iframe 剪贴板协商器</h1>
+          <p>宿主统一仲裁 · 来源 / 目标区域 / 格式 / 请求身份绑定 · Go 失败重试与并发隔离</p>
+        </div>
+      </div>
+      <div class="header-controls">
+        <span id="apiStatus" class="status-dot" role="status">连接 Go 服务…</span>
+        <div class="control">
+          <label for="scenarioSelect">故障场景</label>
+          <select id="scenarioSelect" aria-label="Go 后端故障场景">
+            <option value="ok">正常返回</option>
+            <option value="fail-once" selected>首次失败后重试成功</option>
+            <option value="fail-times">前两次失败</option>
+            <option value="fail-always">持续失败</option>
+            <option value="timeout">超时失败</option>
+            <option value="permanent">永久格式拒绝</option>
+            <option value="concurrency">并发延迟</option>
+          </select>
+        </div>
+        <button id="applyScenarioBtn" class="btn btn-ghost btn-small" type="button">应用场景</button>
+        <button id="burstBtn" class="btn btn-ghost btn-small" type="button">并发 8 请求</button>
+        <button id="resetBackendBtn" class="btn btn-ghost btn-small" type="button">重置后端</button>
+        <button id="reloadHostBtn" class="btn btn-ghost btn-small" type="button">重建宿主</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="column">
+        <section class="panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">跨嵌入区域</h2>
+              <p class="panel-subtitle">三个 iframe 插件均通过受限 postMessage 请求宿主；销毁区域会撤销该区域相关未完成请求</p>
+            </div>
+            <button id="rebuildFramesBtn" class="btn btn-ghost btn-small" type="button">重建全部 iframe</button>
+          </div>
+          <div class="panel-body">
+            <div class="frame-grid">
+              <article class="frame-card" data-region-card="source-report">
+                <div class="frame-toolbar">
+                  <div class="frame-name">① 报表来源插件 <span id="instance-source-report">等待握手</span></div>
+                  <div class="frame-actions">
+                    <button class="btn btn-ghost btn-small" type="button" data-region-action="destroy" data-region="source-report">销毁</button>
+                    <button class="btn btn-ghost btn-small" type="button" data-region-action="rebuild" data-region="source-report">重建</button>
+                  </div>
+                </div>
+                <iframe class="plugin-frame" data-region="source-report" title="报表来源插件嵌入区域" src="/frames/plugin.html?zone=source-report&amp;kind=source"></iframe>
+              </article>
+
+              <article class="frame-card" data-region-card="table-zone">
+                <div class="frame-toolbar">
+                  <div class="frame-name">③ 表格嵌入区域 <span id="instance-table-zone">等待握手</span></div>
+                  <div class="frame-actions">
+                    <button class="btn btn-ghost btn-small" type="button" data-region-action="destroy" data-region="table-zone">销毁</button>
+                    <button class="btn btn-ghost btn-small" type="button" data-region-action="rebuild" data-region="table-zone">重建</button>
+                  </div>
+                </div>
+                <iframe class="plugin-frame" data-region="table-zone" title="表格插件嵌入区域" src="/frames/plugin.html?zone=table-zone&amp;kind=table"></iframe>
+              </article>
+
+              <article class="frame-card wide" data-region-card="target-editor">
+                <div class="frame-toolbar">
+                  <div class="frame-name">② 目标富文本编辑区 <span id="instance-target-editor">等待握手</span></div>
+                  <div class="frame-actions">
+                    <button class="btn btn-ghost btn-small" type="button" data-region-action="destroy" data-region="target-editor">销毁</button>
+                    <button class="btn btn-ghost btn-small" type="button" data-region-action="rebuild" data-region="target-editor">重建</button>
+                  </div>
+                </div>
+                <iframe class="plugin-frame" data-region="target-editor" title="目标富文本编辑器嵌入区域" src="/frames/plugin.html?zone=target-editor&amp;kind=editor"></iframe>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">宿主演练草稿</h2>
+              <p class="panel-subtitle">模拟宿主控制台发起同类协商；后台轮询和远端结果只更新台账，不覆盖此草稿与光标</p>
+            </div>
+          </div>
+          <form id="composerForm" class="panel-body">
+            <div class="composer-grid">
+              <div class="field">
+                <label for="composerSource">请求来源</label>
+                <select id="composerSource">
+                  <option value="host-console">宿主演练台</option>
+                  <option value="source-report">报表来源插件</option>
+                  <option value="table-zone">表格嵌入区域</option>
+                  <option value="target-editor">目标编辑区</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="composerTarget">目标区域</label>
+                <select id="composerTarget">
+                  <option value="system-clipboard">系统剪贴板</option>
+                  <option value="target-editor">目标富文本编辑区</option>
+                  <option value="table-zone">表格嵌入区域</option>
+                  <option value="source-report">报表来源插件</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="composerDirection">协商方向</label>
+                <select id="composerDirection">
+                  <option value="copy">复制 / 写入</option>
+                  <option value="read">读取特定格式</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>请求格式</label>
+                <div class="check-row" id="composerFormats">
+                  <label class="check-chip"><input type="checkbox" value="text/plain" checked />text/plain</label>
+                  <label class="check-chip"><input type="checkbox" value="text/html" />text/html</label>
+                  <label class="check-chip"><input type="checkbox" value="application/json" />application/json</label>
+                  <label class="check-chip"><input type="checkbox" value="application/x-clip-negotiation+json" />custom/json</label>
+                </div>
+              </div>
+              <div class="field full">
+                <label for="composerDraft">尚未提交的草稿内容</label>
+                <textarea id="composerDraft" spellcheck="false">这是宿主演练草稿：页面切到后台再返回时，我的文字、选择和焦点必须保留。</textarea>
+              </div>
+            </div>
+            <div class="composer-actions" style="margin-top:12px">
+              <span id="draftState" class="draft-note">草稿选择与焦点由宿主页面本地保留</span>
+              <button class="btn btn-primary" type="submit">通过宿主发起协商</button>
+            </div>
+          </form>
+        </section>
+      </section>
+
+      <aside class="column">
+        <section class="panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">当前协商</h2>
+              <p id="consentQueueText" class="panel-subtitle">等待插件握手或请求</p>
+            </div>
+            <span id="consentCount" class="badge created">0 待处理</span>
+          </div>
+          <div class="panel-body">
+            <p class="draft-note" style="margin:0;line-height:1.7">同意弹窗会显示来源插件、目标区域、方向、格式集合、请求身份和载荷预览。每个请求身份只确认一次；后端重试复用同一身份。</p>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">请求台账</h2>
+              <p class="panel-subtitle">成功项与失败/拒绝项分开保留，重试只作用于指定失败身份</p>
+            </div>
+          </div>
+          <div class="tabs" id="ledgerTabs" role="tablist">
+            <button class="tab active" type="button" data-tab="all">全部</button>
+            <button class="tab" type="button" data-tab="active">待处理/进行中</button>
+            <button class="tab" type="button" data-tab="succeeded">成功</button>
+            <button class="tab" type="button" data-tab="failed">失败/拒绝</button>
+          </div>
+          <div id="requestList" class="request-list" aria-live="polite"></div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">同类拒绝记忆</h2>
+              <p class="panel-subtitle">仅保存在当前宿主页面内存；重建宿主后不继承</p>
+            </div>
+            <button id="clearPolicyBtn" class="btn btn-ghost btn-small" type="button">清除</button>
+          </div>
+          <div class="panel-body">
+            <div id="policyList" class="policy-list"></div>
+          </div>
+        </section>
+      </aside>
+    </main>
+
+    <div id="consentOverlay" class="consent-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="consentTitle">
+      <div class="consent-dialog" id="consentDialog">
+        <div class="consent-head">
+          <div class="consent-kicker">Clipboard Negotiation · <span id="consentProtocol">v1</span></div>
+          <h2 id="consentTitle">确认跨区域剪贴板请求</h2>
+          <p>请核对请求来源与目标区域。只有点击“允许并传递”后，数据才会进入 Go 重试处理并送达目标区域。</p>
+        </div>
+        <div id="consentBody"></div>
+        <p class="consent-warning">拒绝后，同一来源、目标区域、方向和格式集合的自动请求不会再次弹窗，而是在台账中标记为策略抑制。清除拒绝记忆或重建宿主后才会重新询问。</p>
+        <div class="consent-actions">
+          <button id="rejectConsentBtn" class="btn btn-danger" type="button">拒绝，同类不再弹窗</button>
+          <button id="approveConsentBtn" class="btn btn-ok" type="button">允许并传递</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toastStack" class="toast-stack" aria-live="assertive"></div>
+    <script type="module" src="/js/host-app.js"></script>
+  </body>
+</html>

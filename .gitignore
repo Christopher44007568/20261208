@@ -1,0 +1,6 @@
+/clipboard-negotiator
+/clip-negotiator
+/node_modules/
+*.log
+/tmp-*
+.DS_Store

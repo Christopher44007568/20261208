@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>嵌入插件区域</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <link rel="stylesheet" href="/plugin.css" />
+  </head>
+  <body class="plugin-body" data-zone="">
+    <main class="plugin-shell">
+      <header class="plugin-header">
+        <div>
+          <h2 id="pluginTitle">嵌入插件</h2>
+          <p id="pluginRegion">正在与宿主握手…</p>
+        </div>
+        <div class="plugin-header-actions">
+          <span id="connectionBadge" class="badge created">握手…</span>
+          <button id="cancelLastBtn" class="btn btn-ghost btn-small" type="button">撤销最后请求</button>
+          <button id="destroySelfBtn" class="btn btn-danger btn-small" type="button">销毁本插件</button>
+        </div>
+      </header>
+
+      <section class="plugin-card">
+        <h3>发起剪贴板协商</h3>
+        <div class="plugin-form-grid">
+          <label class="field">
+            <span>方向</span>
+            <select id="directionSelect">
+              <option value="copy">复制 / 写入特定格式</option>
+              <option value="read">读取特定格式</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>目标区域</span>
+            <select id="targetSelect"></select>
+          </label>
+          <div class="field full">
+            <span>格式集合</span>
+            <div class="check-row" id="formatChecks">
+              <label class="check-chip"><input type="checkbox" value="text/plain" checked />text/plain</label>
+              <label class="check-chip"><input type="checkbox" value="text/html" />text/html</label>
+              <label class="check-chip"><input type="checkbox" value="application/json" />application/json</label>
+              <label class="check-chip"><input type="checkbox" value="application/x-clip-negotiation+json" />custom/json</label>
+            </div>
+          </div>
+          <label class="field full" id="payloadField">
+            <span>复制载荷（仅在宿主确认后进入 Go 处理与目标传递）</span>
+            <textarea id="payloadInput" spellcheck="false">来自报表插件的结构化内容：季度增长 18.4%。</textarea>
+          </label>
+        </div>
+        <div class="plugin-actions">
+          <button id="sendRequestBtn" class="btn btn-primary" type="button">通过宿主发起请求</button>
+          <button id="autoRepeatBtn" class="btn btn-ghost" type="button">自动再发同类请求</button>
+          <span id="lastRequestText" class="draft-note">尚未发起请求</span>
+        </div>
+      </section>
+
+      <section class="plugin-card">
+        <h3 id="workspaceTitle">本区域草稿</h3>
+        <div id="draftArea" class="plugin-draft" contenteditable="true" spellcheck="false"></div>
+        <p class="draft-note">远端确认结果只会进入下方暂存区；点击插入才会写入当前草稿，切换目标或后台返回不会覆盖这里。</p>
+      </section>
+
+      <section class="plugin-card">
+        <h3>已确认数据暂存</h3>
+        <div id="inbox" class="inbox"><div class="empty-state" style="padding:14px">暂无确认后送达的数据。</div></div>
+      </section>
+
+      <section class="plugin-card">
+        <h3>插件消息日志</h3>
+        <div id="messageLog" class="plugin-log"></div>
+      </section>
+    </main>
+    <script type="module" src="/js/plugin-page.js"></script>
+  </body>
+</html>
