@@ -1,0 +1,8 @@
+# Go build artifacts
+/dic-server
+/dic-mockapi
+*.test
+
+# Local logs and temporary downloads
+*.log
+/tmp-*

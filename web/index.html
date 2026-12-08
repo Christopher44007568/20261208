@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>下载链接意图确认器</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">⬇</span>
+      <div>
+        <h1>下载链接意图确认器</h1>
+        <p class="subtitle">下载前核验最终域名 · 文件类型 · 预计大小 · 链接来源链</p>
+      </div>
+    </div>
+    <div class="session-badge" id="session-badge" title="当前会话 ID（会话内记忆仅绑定本次会话）">会话初始化中…</div>
+  </header>
+
+  <section class="drill-bar" aria-label="Mock 演练控制">
+    <span class="drill-title">Go Mock API 演练控制</span>
+    <button class="btn btn-ghost btn-sm" id="drill-source" type="button">模拟来源信息变化</button>
+    <button class="btn btn-ghost btn-sm" id="drill-conflict" type="button">制造并发版本冲突</button>
+    <button class="btn btn-ghost btn-sm" id="drill-fail-meta" type="button">注入元数据异常</button>
+    <button class="btn btn-ghost btn-sm" id="drill-reset" type="button">恢复 Mock 正常</button>
+    <span class="drill-status" id="drill-status">场景：正常</span>
+  </section>
+
+  <main class="layout">
+    <section class="panel links-panel" aria-labelledby="links-title">
+      <div class="panel-head">
+        <h2 id="links-title">可下载链接</h2>
+        <div class="filters" id="filters" role="tablist" aria-label="按类型过滤"></div>
+      </div>
+      <div class="resume-bar" id="resume-bar" hidden>
+        <span id="resume-text"></span>
+        <button class="btn btn-primary btn-sm" id="resume-btn" type="button">恢复确认</button>
+      </div>
+      <ul class="link-list" id="link-list"></ul>
+    </section>
+
+    <aside class="side">
+      <section class="panel" aria-labelledby="tasks-title">
+        <div class="panel-head">
+          <h2 id="tasks-title">下载任务</h2>
+          <button class="link-btn" id="refresh-tasks" type="button">刷新</button>
+        </div>
+        <ul class="record-list" id="task-list">
+          <li class="empty">暂无下载任务（重复点击只会生成一个任务）</li>
+        </ul>
+      </section>
+
+      <section class="panel" aria-labelledby="grants-title">
+        <div class="panel-head">
+          <h2 id="grants-title">本会话授权</h2>
+          <button class="link-btn" id="refresh-grants" type="button">刷新</button>
+        </div>
+        <ul class="record-list" id="grant-list">
+          <li class="empty">本会话尚未记住任何下载选择</li>
+        </ul>
+      </section>
+
+      <section class="panel" aria-labelledby="sources-title">
+        <div class="panel-head">
+          <h2 id="sources-title">Mock 请求来源记录</h2>
+          <button class="link-btn" id="refresh-sources" type="button">刷新</button>
+        </div>
+        <ul class="record-list source-log" id="source-log">
+          <li class="empty">等待 Mock 请求…</li>
+        </ul>
+      </section>
+
+      <section class="panel" aria-labelledby="audit-title">
+        <div class="panel-head">
+          <h2 id="audit-title">确认审计</h2>
+          <button class="link-btn" id="refresh-audit" type="button">刷新</button>
+        </div>
+        <ul class="record-list audit-log" id="audit-log">
+          <li class="empty">暂无审计事件</li>
+        </ul>
+      </section>
+    </aside>
+  </main>
+
+  <div class="modal-overlay" id="modal-overlay" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" id="confirm-modal">
+      <header class="modal-head">
+        <div>
+          <p class="eyebrow">DOWNLOAD LINK INTENT CONFIRMATION</p>
+          <h2 id="modal-title">下载前请确认链接意图</h2>
+        </div>
+        <button class="icon-btn" id="modal-close" type="button" aria-label="取消并关闭">✕</button>
+      </header>
+
+      <div class="remember-banner" id="remember-banner" hidden>
+        本会话已记住相同属性组合（域名 / 类型 / 大小 / 来源链）的授权，确认后将直接使用该授权。
+      </div>
+      <div class="conflict-panel" id="conflict-panel" hidden role="alert"></div>
+      <div class="error-panel" id="error-panel" hidden role="alert"></div>
+
+      <dl class="intent-grid">
+        <div class="intent-field">
+          <dt>最终域名</dt>
+          <dd><span class="domain-value" id="field-domain">—</span></dd>
+        </div>
+        <div class="intent-field">
+          <dt>文件类型</dt>
+          <dd>
+            <span class="type-badge" id="field-type">—</span>
+            <span class="mime-value" id="field-mime"></span>
+          </dd>
+        </div>
+        <div class="intent-field">
+          <dt>预计大小</dt>
+          <dd><strong id="field-size">—</strong><span class="size-bytes" id="field-size-bytes"></span></dd>
+        </div>
+        <div class="intent-field">
+          <dt>授权绑定指纹</dt>
+          <dd><code class="fp-value" id="field-fp">—</code></dd>
+        </div>
+      </dl>
+
+      <div class="chain-block">
+        <h3>链接来源链（从点击入口到最终文件）</h3>
+        <ol class="source-chain" id="field-chain"></ol>
+      </div>
+
+      <label class="remember-check" for="remember-checkbox">
+        <input type="checkbox" id="remember-checkbox">
+        <span>在本次会话内记住此选择：之后仅当<strong>最终域名、文件类型、预计大小、来源链</strong>完全一致时沿用授权；来源变化后旧授权自动失效，关闭浏览器会话即清除。</span>
+      </label>
+
+      <div class="modal-drill" aria-label="确认框内演练">
+        <span class="modal-drill-title">演练：</span>
+        <button type="button" class="link-btn" data-modal-drill="source">模拟来源变化</button>
+        <button type="button" class="link-btn" data-modal-drill="conflict">制造并发版本冲突</button>
+        <button type="button" class="link-btn" data-modal-drill="fail">注入异常原因</button>
+      </div>
+
+      <footer class="modal-foot">
+        <button class="btn btn-ghost" id="defer-btn" type="button">稍后处理（保留待确认）</button>
+        <button class="btn btn-cancel" id="cancel-btn" type="button">取消（释放临时地址）</button>
+        <button class="btn btn-primary" id="confirm-btn" type="button">
+          <span class="btn-label">确认下载</span>
+          <span class="btn-spinner" id="confirm-spinner" hidden aria-hidden="true"></span>
+        </button>
+      </footer>
+    </div>
+  </div>
+
+  <div class="toast-wrap" id="toast-wrap" aria-live="polite"></div>
+  <script src="/js/api.js"></script>
+  <script src="/js/confirmer.js"></script>
+  <script src="/js/panels.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>
