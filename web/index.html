@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>数据质量规则演练台 · dq-rule-rehearsal-bench</title>
+<style>
+  :root { --bg:#0f1420; --panel:#182033; --line:#28324d; --txt:#e6ebf5; --muted:#93a0bd;
+    --ok:#34d399; --warn:#fbbf24; --bad:#f87171; --accent:#60a5fa; --chip:#22304d; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:14px/1.5 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    background:var(--bg); color:var(--txt); }
+  header { display:flex; align-items:center; gap:12px; padding:14px 20px; border-bottom:1px solid var(--line);
+    background:linear-gradient(90deg,#16203a,#101728); position:sticky; top:0; z-index:5; }
+  header h1 { font-size:17px; margin:0; font-weight:650; }
+  .badge { font-size:12px; padding:2px 9px; border-radius:999px; background:var(--chip); color:var(--muted); border:1px solid var(--line); }
+  .badge.ok { color:#06281c; background:var(--ok); border-color:var(--ok); font-weight:700; }
+  .spacer { flex:1; }
+  button { cursor:pointer; border:1px solid var(--line); background:var(--chip); color:var(--txt);
+    padding:7px 13px; border-radius:8px; font-size:13px; transition:.12s; }
+  button:hover { border-color:var(--accent); }
+  button.primary { background:#1d4ed8; border-color:#1d4ed8; color:#fff; }
+  button.danger { background:#7f1d1d; border-color:#991b1b; color:#fee2e2; }
+  button.ghost { background:transparent; }
+  button:disabled { opacity:.45; cursor:not-allowed; }
+  main { padding:16px 20px 60px; max-width:1400px; margin:0 auto; display:grid; gap:16px; }
+  .toolbar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  @media (max-width:1080px){ .grid2 { grid-template-columns:1fr; } }
+  .panel { background:var(--panel); border:1px solid var(--line); border-radius:12px; overflow:hidden; }
+  .panel h2 { font-size:14px; margin:0; padding:11px 15px; border-bottom:1px solid var(--line);
+    display:flex; align-items:center; gap:8px; background:#141c2f; }
+  .panel .body { padding:12px 15px; max-height:380px; overflow:auto; }
+  table { width:100%; border-collapse:collapse; font-size:12.5px; }
+  th, td { text-align:left; padding:7px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--muted); font-weight:600; position:sticky; top:0; background:var(--panel); }
+  code, .mono { font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:12px; }
+  .tag { display:inline-block; padding:1px 7px; border-radius:6px; font-size:11px; background:var(--chip); color:var(--accent); border:1px solid var(--line); }
+  .tag.on { color:#06281c; background:var(--ok); border-color:var(--ok); }
+  .tag.off { color:var(--muted); }
+  .tag.hit { color:#3b0a0a; background:var(--bad); border-color:var(--bad); font-weight:700; }
+  .tag.miss { color:#06281c; background:var(--ok); border-color:var(--ok); }
+  .tag.err { color:#422006; background:var(--warn); border-color:var(--warn); }
+  .tag.skip { color:var(--muted); }
+  .tag.pending { color:#422006; background:var(--warn); border-color:var(--warn); }
+  .tag.confirmed { color:#06281c; background:var(--ok); border-color:var(--ok); }
+  .tag.invalidated { color:#fee2e2; background:#7f1d1d; border-color:#991b1b; }
+  .tag.stale { color:#fee2e2; background:#7f1d1d; border-color:#991b1b; }
+  .tag.done { color:#06281c; background:var(--ok); border-color:var(--ok); }
+  .muted { color:var(--muted); }
+  .msg { margin:8px 0; padding:9px 12px; border-radius:8px; font-size:13px; white-space:pre-wrap; }
+  .msg.err { background:#3f1d1d; border:1px solid #7f1d1d; color:#fecaca; }
+  .msg.ok { background:#0f2e22; border:1px solid #065f46; color:#a7f3d0; }
+  .scenario { border:1px solid var(--line); border-radius:9px; padding:9px 11px; margin-bottom:8px; background:#141c2f; }
+  .scenario .row1 { display:flex; gap:8px; align-items:center; }
+  .scenario .detail { color:var(--muted); margin-top:5px; word-break:break-all; }
+  .kv { display:flex; gap:14px; flex-wrap:wrap; margin-bottom:10px; }
+  .kv .k { color:var(--muted); }
+  .kv .v { font-weight:700; }
+  .row-actions { display:flex; gap:6px; flex-wrap:wrap; }
+  .scrollx { overflow-x:auto; }
+  footer { color:var(--muted); font-size:12px; text-align:center; padding:18px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>数据质量规则演练台</h1>
+  <span class="badge" id="svc-badge">dq-rule-rehearsal-bench</span>
+  <span class="badge" id="health-badge">health…</span>
+  <span class="spacer"></span>
+  <button id="btn-seed">载入演示数据</button>
+  <button class="primary" id="btn-run">全量演练</button>
+  <button id="btn-boundary">生成边界报告</button>
+  <button class="ghost" id="btn-refresh">刷新</button>
+</header>
+<main>
+  <div id="message"></div>
+  <section class="toolbar panel" style="padding:10px 15px;">
+    <strong>检查点 / 历史身份</strong>
+    <button id="btn-cp-create">创建检查点</button>
+    <select id="cp-select" style="background:var(--chip);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:7px 10px;max-width:320px;"></select>
+    <button class="danger" id="btn-cp-restore">恢复检查点（作废旧任务身份）</button>
+    <span class="muted" id="gen-label"></span>
+  </section>
+  <div class="grid2">
+    <section class="panel">
+      <h2>规则（rules.json）<span class="muted" id="rules-count"></span></h2>
+      <div class="body scrollx"><table id="rules-table"><thead><tr>
+        <th>ID</th><th>算子</th><th>版本</th><th>依赖</th><th>状态</th><th>操作</th>
+      </tr></thead><tbody></tbody></table></div>
+    </section>
+    <section class="panel">
+      <h2>固定样例（samples.json）<span class="muted" id="samples-count"></span></h2>
+      <div class="body scrollx"><table id="samples-table"><thead><tr>
+        <th>样例</th><th>原始对象</th><th>字段</th><th>显式预期</th>
+      </tr></thead><tbody></tbody></table></div>
+    </section>
+  </div>
+  <section class="panel">
+    <h2>演练结果 / 命中与冲突 <span class="muted" id="run-summary"></span></h2>
+    <div class="body scrollx">
+      <div class="kv" id="run-kv"></div>
+      <table id="cells-table"><thead><tr>
+        <th>样例</th><th>规则</th><th>v</th><th>命中</th><th>状态</th><th>预期</th><th>冲突</th><th>说明</th>
+      </tr></thead><tbody></tbody></table>
+    </div>
+  </section>
+  <div class="grid2">
+    <section class="panel">
+      <h2>待确认队列（删除原始对象后不可完成）</h2>
+      <div class="body scrollx"><table id="reviews-table"><thead><tr>
+        <th>编号</th><th>规则/样例</th><th>对象</th><th>状态</th><th>操作</th>
+      </tr></thead><tbody></tbody></table></div>
+    </section>
+    <section class="panel">
+      <h2>边界数据与七项不变量场景</h2>
+      <div class="body" id="scenarios-panel"><span class="muted">点击“生成边界报告”运行 18 个边界用例与 7 个场景。</span></div>
+    </section>
+  </div>
+</main>
+<footer>Go 响应服务 · 规则与样例分文件保存 · 环阻止演练 · 增量重算 · 证据版本保留 · 检查点身份栅栏</footer>
+<script src="/app.js"></script>
+</body>
+</html>

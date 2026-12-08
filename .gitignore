@@ -1,0 +1,13 @@
+# Local runtime data directories (rules.json / samples.json are also
+# produced under explicit data dirs during tests and smoke runs).
+/data/
+
+# Local build artifacts
+/dqbench
+/dqbenchd
+*.test
+
+# Go / editor cruft
+*.out
+.idea/
+.vscode/
