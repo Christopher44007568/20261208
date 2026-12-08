@@ -1,0 +1,16 @@
+# 构建产物
+/snapcmp-server
+/snapcmp-e2e-server
+*.test
+
+# 日志与临时文件
+*.log
+/tmp/
+
+# Node
+node_modules/
+
+# 系统/编辑器
+.DS_Store
+.idea/
+.vscode/

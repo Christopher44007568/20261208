@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>页面状态快照对比器</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232f6fed'/%3E%3Cpath d='M9 11h14M9 16h14M9 21h9' stroke='white' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">▣</span>
+        <div>
+          <h1>页面状态快照对比器</h1>
+          <p class="brand-sub">捕获路由 · 筛选 · 展开项 · 表单草稿，字段级对比，只读恢复与影响预览</p>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <span id="service-pill" class="service-pill pill-unknown" data-testid="service-pill">正在检查 Go 响应服务…</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-grid">
+    <!-- 左：被捕获的真实页面 -->
+    <section class="card live-card" aria-labelledby="live-title">
+      <div class="card-head">
+        <h2 id="live-title">被测页面 · 订单工作台</h2>
+        <span class="muted small">所有交互都会进入下方状态模型，点“拍摄快照”留存</span>
+      </div>
+      <div id="live-scroll" class="live-scroll" data-testid="live-scroll">
+        <nav class="app-nav" aria-label="页面路由">
+          <a href="#/orders?tab=all" class="nav-link" data-route-hash="#/orders?tab=all">订单工作台</a>
+          <a href="#/customers" class="nav-link" data-route-hash="#/customers">客户名录</a>
+          <a href="#/settings" class="nav-link" data-route-hash="#/settings">偏好设置</a>
+        </nav>
+
+        <div id="view-orders" class="view-panel">
+          <div class="toolbar">
+            <div class="segmented" role="group" aria-label="路由视图标签">
+              <button type="button" class="seg-btn" data-tab="all">全部视图</button>
+              <button type="button" class="seg-btn" data-tab="shipping">发货视图</button>
+              <button type="button" class="seg-btn" data-tab="archive">归档视图</button>
+            </div>
+            <div class="filters-bar">
+              <input id="f-keyword" class="input" type="search" placeholder="搜索订单号 / 客户 / 产品" data-testid="filter-keyword" aria-label="筛选关键词">
+              <select id="f-status" class="input" data-testid="filter-status" aria-label="订单状态筛选">
+                <option value="">全部状态</option>
+                <option value="pending">待处理</option>
+                <option value="shipped">已发货</option>
+                <option value="done">已完成</option>
+                <option value="cancelled">已取消</option>
+              </select>
+              <select id="f-channel" class="input" data-testid="filter-channel" aria-label="渠道筛选">
+                <option value="">全部渠道</option>
+                <option value="web">官网</option>
+                <option value="miniprogram">小程序</option>
+                <option value="store">门店</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="order-table-scroll" class="table-scroll" data-testid="order-table-scroll">
+            <table class="order-table">
+              <thead>
+                <tr>
+                  <th class="col-expand"></th><th>订单号</th><th>客户</th><th>产品</th>
+                  <th class="num">数量</th><th class="num">金额</th><th>状态</th><th>渠道</th><th>日期</th>
+                </tr>
+              </thead>
+              <tbody id="order-tbody" data-testid="order-tbody"></tbody>
+            </table>
+          </div>
+          <p id="order-count" class="table-count muted small"></p>
+
+          <form id="draft-form" class="draft-form" data-testid="draft-form">
+            <h3>新建订单 · 表单草稿</h3>
+            <div class="form-grid">
+              <label>客户
+                <input class="input" name="customer" maxlength="50" data-testid="draft-customer">
+              </label>
+              <label>产品
+                <input class="input" name="product" maxlength="80" data-testid="draft-product">
+              </label>
+              <label>数量
+                <input class="input" name="quantity" type="number" min="1" max="9999" data-testid="draft-quantity">
+              </label>
+              <label>优先级
+                <select class="input" name="priority" data-testid="draft-priority">
+                  <option value="low">低</option>
+                  <option value="normal">普通</option>
+                  <option value="high">高</option>
+                </select>
+              </label>
+              <label class="form-span-2">备注
+                <textarea class="input" name="note" rows="2" maxlength="500" data-testid="draft-note"></textarea>
+              </label>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary">提交草稿（演示）</button>
+              <span class="muted small">草稿内容会被快照捕获，提交不产生真实请求</span>
+            </div>
+          </form>
+        </div>
+
+        <div id="view-customers" class="view-panel" hidden>
+          <h3>客户名录</h3>
+          <div id="customer-list" class="customer-grid"></div>
+        </div>
+
+        <div id="view-settings" class="view-panel" hidden>
+          <h3>偏好设置</h3>
+          <div class="settings-list">
+            <label class="setting-row"><span>订单状态变更通知</span><input type="checkbox" checked></label>
+            <label class="setting-row"><span>草稿自动保存提示</span><input type="checkbox" checked></label>
+            <label class="setting-row"><span>紧凑表格密度</span><input type="checkbox"></label>
+            <p class="muted small">设置页用于制造滚动长度；快照只捕获路由、筛选、展开项、表单草稿与滚动位置。</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="capture-bar">
+        <button id="btn-capture" type="button" class="btn btn-primary btn-large" data-testid="capture-btn">
+          ◉ 拍摄当前状态快照
+        </button>
+        <span id="capture-hint" class="capture-hint muted small">快照保存在浏览器本地；拍摄后再改动页面并拍第二份，即可在右侧对比。</span>
+      </div>
+    </section>
+
+    <!-- 右：快照对比模块 -->
+    <div class="compare-column">
+      <section class="card" id="snapshot-panel" aria-labelledby="snap-title">
+        <div class="card-head wrap">
+          <h2 id="snap-title">快照库</h2>
+          <div class="head-actions">
+            <button id="btn-import" class="btn btn-small" data-testid="import-btn">导入快照 JSON</button>
+            <button id="btn-load-corrupt" class="btn btn-small btn-warn" data-testid="load-corrupt-btn">载入损坏样例</button>
+            <button id="btn-load-demo" class="btn btn-small" data-testid="load-demo-btn">载入演示对</button>
+            <button id="btn-clear-snapshots" class="btn btn-small btn-danger-ghost">清空快照</button>
+          </div>
+        </div>
+        <div class="selection-bar">
+          <button id="btn-compare-checked" class="btn btn-small" data-testid="compare-checked-btn">对比勾选快照</button>
+          <span class="muted small">已多选 <strong id="checked-count">0</strong> 份；A/B 选择与各快照滚动位置分别持久保存</span>
+        </div>
+        <ul id="snapshot-list" class="snapshot-list" data-testid="snapshot-list"></ul>
+        <div id="snapshot-empty" class="empty-state">
+          <p>还没有快照。</p>
+          <p class="muted small">在左侧操作页面后点击「拍摄当前状态快照」，或使用「载入演示对 / 导入 JSON」。</p>
+        </div>
+      </section>
+
+      <section class="card" id="diff-panel" aria-labelledby="diff-title">
+        <div class="card-head wrap">
+          <h2 id="diff-title">两次快照差异</h2>
+          <div class="pair-selects">
+            <label>A <select id="select-a" class="input input-compact" data-testid="select-a"></select></label>
+            <span class="pair-vs">对比</span>
+            <label>B <select id="select-b" class="input input-compact" data-testid="select-b"></select></label>
+            <button id="btn-compare" class="btn btn-primary btn-small" data-testid="compare-btn">重新对比</button>
+          </div>
+        </div>
+        <div class="diff-filters" id="diff-filters">
+          <span class="muted small">分类过滤：</span>
+          <label><input type="checkbox" data-cat-filter="route" checked> 路由</label>
+          <label><input type="checkbox" data-cat-filter="filters" checked> 筛选</label>
+          <label><input type="checkbox" data-cat-filter="expanded" checked> 展开项</label>
+          <label><input type="checkbox" data-cat-filter="formDraft" checked> 表单草稿</label>
+          <label><input type="checkbox" data-cat-filter="scroll" checked> 滚动位置</label>
+          <span id="diff-visible-count" class="muted small"></span>
+        </div>
+        <p id="diff-summary" class="diff-summary muted" data-testid="diff-summary">请选择两份快照进行对比。</p>
+        <div class="diff-table-wrap">
+          <table class="diff-table">
+            <thead>
+              <tr><th>字段路径</th><th>分类</th><th>快照 A（旧）</th><th>快照 B（新）</th><th>变化</th></tr>
+            </thead>
+            <tbody id="diff-table-body" data-testid="diff-table-body"></tbody>
+          </table>
+          <div id="diff-empty" class="empty-state" hidden>所选两份快照在契约字段上没有差异。</div>
+        </div>
+      </section>
+
+      <section class="card" id="quarantine-panel" aria-labelledby="quarantine-title">
+        <div class="card-head">
+          <h2 id="quarantine-title">损坏字段隔离区</h2>
+          <span class="tag tag-danger" data-testid="quarantine-count-badge">共 <span id="quarantine-count">0</span> 个字段</span>
+        </div>
+        <div id="quarantine-list" class="quarantine-list" data-testid="quarantine-list"></div>
+      </section>
+
+      <section class="card integration-card" id="integration-panel" aria-labelledby="integ-title">
+        <div class="card-head wrap">
+          <h2 id="integ-title">Go 本地联调响应服务</h2>
+          <span id="integ-version-pill" class="version-pill" data-testid="integ-version-pill">版本检查中…</span>
+        </div>
+        <p class="muted small integ-desc">
+          由 <code>go run ./cmd/server</code> 提供的响应服务对对比器重复返回同一份固定测试响应；
+          重新执行对比前先确认版本未变化，联调任务可独立取消。
+        </p>
+        <div class="integ-actions">
+          <button id="btn-integ-check-version" class="btn btn-small" data-testid="integ-check-version">检查版本</button>
+          <button id="btn-integ-fetch" class="btn btn-small" data-testid="integ-fetch">拉取固定测试响应</button>
+          <button id="btn-integ-fetch-cancel" class="btn btn-small btn-danger-ghost" disabled>取消请求</button>
+          <button id="btn-integ-run" class="btn btn-small btn-primary" data-testid="integ-run">执行联调对比</button>
+          <button id="btn-integ-cancel-run" class="btn btn-small btn-danger" disabled data-testid="integ-cancel">取消联调任务</button>
+          <button id="btn-integ-bump" class="btn btn-small btn-warn" data-testid="integ-bump">模拟版本变化</button>
+          <button id="btn-integ-reset" class="btn btn-small" data-testid="integ-reset">重置版本</button>
+        </div>
+        <div id="integ-conflict" class="conflict-banner" hidden data-testid="integ-conflict">
+          <div id="integ-conflict-text"></div>
+          <button id="btn-integ-confirm-rerun" class="btn btn-small btn-warn" data-testid="integ-confirm-rerun">确认按新版本重新执行</button>
+        </div>
+        <div class="run-progress">
+          <div class="progress-track"><div id="integ-progress-bar" class="progress-bar" style="width:0%"></div></div>
+          <div class="run-meta"><span id="integ-stage" class="small muted">空闲</span><span id="integ-status" class="integ-status" data-testid="integ-status"></span></div>
+        </div>
+        <div id="integ-result" class="integ-result"></div>
+        <div id="integ-log" class="integ-log" data-testid="integ-log" aria-live="polite"></div>
+      </section>
+    </div>
+  </main>
+
+  <!-- 只读副本模态 -->
+  <div id="readonly-modal" class="modal-overlay" hidden data-testid="readonly-modal" role="dialog" aria-modal="true" aria-labelledby="readonly-title">
+    <div class="modal-card modal-wide">
+      <div class="modal-head">
+        <h3 id="readonly-title">只读副本</h3>
+        <button id="readonly-close" class="modal-close" aria-label="关闭只读副本" data-testid="readonly-close">×</button>
+      </div>
+      <div id="readonly-meta" class="modal-meta"></div>
+      <div id="readonly-scroll" class="modal-scroll" data-testid="readonly-scroll">
+        <div id="readonly-body"></div>
+      </div>
+      <div class="modal-foot">
+        <span class="muted small">副本中的控件全部禁用；关闭后当前页面不会被修改</span>
+        <button type="button" class="btn btn-primary" data-close-readonly>关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 恢复预览模态 -->
+  <div id="restore-modal" class="modal-overlay" hidden data-testid="restore-modal" role="dialog" aria-modal="true" aria-labelledby="restore-title">
+    <div class="modal-card modal-wide">
+      <div class="modal-head">
+        <h3 id="restore-title">恢复快照字段</h3>
+        <button id="restore-close" class="modal-close" aria-label="关闭恢复窗口" data-testid="restore-close">×</button>
+      </div>
+      <p id="restore-subtitle" class="modal-sub"></p>
+      <div class="modal-scroll">
+        <div class="restore-toolbar">
+          <button id="btn-restore-all" class="btn btn-small">全选有效字段</button>
+          <button id="btn-restore-none" class="btn btn-small">全不选</button>
+          <button id="btn-preview-impact" class="btn btn-small btn-primary" data-testid="preview-impact-btn">预览影响</button>
+        </div>
+        <div id="restore-field-list" class="restore-field-list" data-testid="restore-field-list"></div>
+        <div id="restore-quarantine" class="restore-quarantine"></div>
+        <div id="restore-impact" class="restore-impact" hidden>
+          <h4>影响预览</h4>
+          <p id="impact-summary" class="impact-summary"></p>
+          <div id="impact-list" class="impact-list" data-testid="impact-list"></div>
+          <div class="restore-confirm-row">
+            <button id="btn-apply-restore" class="btn btn-primary btn-large" disabled data-testid="apply-restore-btn">确认应用所选字段</button>
+          </div>
+        </div>
+        <div id="restore-receipt"></div>
+      </div>
+      <div class="modal-foot">
+        <span class="muted small">只应用勾选的有效字段；损坏字段隔离；拍摄后的自定义值默认保留</span>
+        <button type="button" class="btn" data-close-restore>关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 导入模态 -->
+  <div id="import-modal" class="modal-overlay" hidden data-testid="import-modal" role="dialog" aria-modal="true" aria-labelledby="import-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="import-title">导入快照 JSON</h3>
+        <button id="import-close" class="modal-close" aria-label="关闭导入窗口">×</button>
+      </div>
+      <div class="modal-scroll">
+        <label class="import-file-label">选择 .json 文件
+          <input id="import-file" type="file" accept="application/json,.json" data-testid="import-file">
+        </label>
+        <textarea id="import-text" class="input import-text" rows="10" placeholder='粘贴快照 JSON，例如 {"id":"...","state":{...}}；也可以直接粘贴损坏的快照，校验会定位到具体字段。' data-testid="import-text"></textarea>
+        <div id="import-issues" class="import-issues"></div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn" data-close-import>取消</button>
+        <button id="btn-import-validate" class="btn" data-testid="import-validate-btn">校验字段</button>
+        <button id="btn-import-confirm" class="btn btn-primary" disabled data-testid="import-confirm-btn">导入并隔离损坏字段</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>
