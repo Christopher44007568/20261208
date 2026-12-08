@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>分面结果探索器 · Facet Result Explorer</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">◈</span>
+      <div>
+        <h1>分面结果探索器</h1>
+        <p class="brand-sub">命中数 · 包含 / 排除 / 组合条件 · 不可用原因与来源 · 历史检查点</p>
+      </div>
+    </div>
+    <div class="topbar-tools">
+      <span id="snapshotBadge" class="snapshot-badge" title="分面计数与当前结果来自同一快照">快照加载中…</span>
+      <label class="fault-control" title="向 Go 请求代理注入模拟异常，验证异常原因展示">
+        <span>代理故障模拟</span>
+        <select id="faultSelect" aria-label="代理故障模拟">
+          <option value="">正常代理</option>
+          <option value="upstream">模拟上游 503</option>
+          <option value="timeout">模拟上游超时</option>
+          <option value="badpayload">模拟载荷损坏</option>
+        </select>
+      </label>
+      <button id="auditToggle" class="btn btn-ghost" type="button">
+        跳过 / 不可用原因 <span id="auditCount" class="count-pill">0</span>
+      </button>
+    </div>
+  </header>
+
+  <div id="errorBanner" class="error-banner" role="alert" hidden></div>
+
+  <section class="chip-bar" aria-label="当前条件">
+    <div id="chips" class="chips"></div>
+  </section>
+
+  <div class="layout" id="layout">
+    <aside class="panel facets-panel" aria-label="分面选项">
+      <div class="panel-head">
+        <h2>分面筛选</h2>
+        <span class="panel-hint">数字为当前快照命中数</span>
+      </div>
+      <div id="facetGroups" class="facet-groups"></div>
+    </aside>
+
+    <main class="panel results-panel" aria-label="结果列表">
+      <div class="results-head">
+        <div>
+          <h2>结果 <span id="resultCount" class="result-count">–</span><span class="result-total"> / <span id="totalCount">–</span></span></h2>
+          <p id="orderNote" class="order-note">结果按稳定记录身份（原始快照顺序）排列。</p>
+        </div>
+        <button id="historyScrollBtn" class="btn btn-ghost history-jump" type="button">查看历史检查点</button>
+      </div>
+      <div id="loadingBar" class="loading-bar" hidden><span></span>正在向请求代理请求可渲染载荷…</div>
+      <ol id="resultList" class="result-list"></ol>
+      <div id="emptyState" class="empty-state" hidden>
+        <div class="empty-icon" aria-hidden="true">⌕</div>
+        <h3>当前组合没有命中记录</h3>
+        <p id="emptyReason">每个不可用选项都标注了阻断条件与原因，可在左侧查看，或打开「跳过 / 不可用原因」。</p>
+        <button id="emptyClear" class="btn btn-primary" type="button">清空全部条件，恢复原始顺序</button>
+      </div>
+    </main>
+
+    <aside class="panel history-panel" id="historyPanel" aria-label="历史检查点">
+      <div class="panel-head">
+        <h2>历史检查点</h2>
+        <span class="panel-hint">点击即可返回该条件状态</span>
+      </div>
+      <ol id="historyList" class="history-list"></ol>
+      <p class="history-foot">返回任一检查点后，跳过项与不可用项仍展示原因和来源。</p>
+    </aside>
+  </div>
+
+  <div id="drawerBackdrop" class="drawer-backdrop" hidden></div>
+  <aside id="auditDrawer" class="drawer" role="dialog" aria-modal="true" aria-label="跳过项与不可用原因" aria-hidden="true">
+    <div class="drawer-head">
+      <h2>跳过项 / 不可用原因与来源</h2>
+      <button id="auditClose" class="icon-btn" type="button" aria-label="关闭">✕</button>
+    </div>
+    <div id="auditBody" class="drawer-body"></div>
+  </aside>
+
+  <footer class="page-foot">
+    <span>本地 Go 请求代理 <code>facetproxy</code> · 纯标准库 · 模拟载荷与计数同一快照</span>
+    <span id="requestMeta" class="request-meta"></span>
+  </footer>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>

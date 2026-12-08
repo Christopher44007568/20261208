@@ -1,0 +1,12 @@
+# Go build output
+/facetproxy
+/tmp-*
+*.test
+
+# Node / browser verification
+node_modules/
+test-results/
+artifacts/browser/
+
+# OS
+.DS_Store

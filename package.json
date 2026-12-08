@@ -1,0 +1,14 @@
+{
+  "name": "facet-result-explorer",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Faceted result explorer with include/exclude/combo conditions, unavailable-option reasons, history checkpoints, and a local Go request proxy serving renderable mock payloads.",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "browser-smoke": "node scripts/browser-smoke.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
